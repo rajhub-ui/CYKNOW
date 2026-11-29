@@ -3,65 +3,38 @@
 <head>
     <meta charset="utf-8">
     <title>CyberFit — Phishing Simulation</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 0 auto; padding: 1.5rem 1rem; background: #f0f4f8; color: #222; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
-        h1 { font-size: 1.4rem; color: #1a237e; margin: 0; }
-        .progress { font-size: 0.9rem; color: #555; }
-        .progress-bar { height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden; margin: 0.5rem 0 1.5rem; }
-        .progress-bar > div { height: 100%; background: linear-gradient(90deg, #1a237e, #3949ab); transition: width 0.3s; }
-
-        .email-card { background: white; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); overflow: hidden; }
-        .email-header { background: #fafafa; padding: 1.25rem 1.5rem; border-bottom: 1px solid #eee; }
-        .email-row { display: flex; margin-bottom: 0.5rem; font-size: 0.9rem; }
-        .email-row:last-child { margin-bottom: 0; }
-        .email-label { color: #888; width: 70px; flex-shrink: 0; font-weight: 500; }
-        .email-value { color: #222; flex: 1; word-break: break-all; }
-        .email-value.from { font-weight: 600; }
-        .email-subject { font-size: 1.05rem; font-weight: 600; padding: 0.75rem 1.5rem; background: white; border-bottom: 1px solid #eee; }
-        .email-body { padding: 1.5rem; font-family: 'Courier New', monospace; font-size: 0.88rem; line-height: 1.6; white-space: pre-wrap; color: #333; min-height: 200px; }
-
-        .actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
-        .actions button { flex: 1; padding: 0.9rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s; color: white; }
-        .actions button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-        .btn-safe { background: #2e7d32; }
-        .btn-suspicious { background: #ef6c00; }
-        .btn-scam { background: #c62828; }
-        .actions button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-        .result-card { background: white; border-radius: 10px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-        .result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #eee; }
-        .result-header h3 { margin: 0; font-size: 1rem; color: #333; }
-        .verdict { padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
-        .verdict.correct { background: #e8f5e9; color: #2e7d32; }
-        .verdict.wrong { background: #ffebee; color: #c62828; }
-        .flag-list { margin: 0.75rem 0; padding-left: 1.25rem; }
-        .flag-list li { margin-bottom: 0.4rem; color: #555; font-size: 0.9rem; }
-        .explanation { background: #f5f7fa; padding: 1rem; border-radius: 6px; font-size: 0.9rem; color: #333; margin-top: 0.75rem; line-height: 1.5; }
-
-        .final-score { background: linear-gradient(135deg, #1a237e, #3949ab); color: white; padding: 2rem; border-radius: 12px; text-align: center; margin-bottom: 1.5rem; }
-        .final-score .num { font-size: 3rem; font-weight: 700; line-height: 1; }
-        .final-score .label { font-size: 1rem; opacity: 0.9; margin-top: 0.5rem; }
-        .final-score .msg { margin-top: 1rem; font-size: 0.95rem; opacity: 0.95; }
-
-        .retry-btn { display: inline-block; padding: 0.75rem 1.5rem; background: #1a237e; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; margin-top: 1rem; }
-
-        .loading { text-align: center; padding: 3rem; color: #888; }
-        .error { background: #ffebee; color: #c62828; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
-    </style>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { darkbg: '#050505', panel: '#0a0a0a', borderlight: 'rgba(255,255,255,0.1)' } } } }
+    </script>
 </head>
-<body>
-    <header>
-        <h1>🎣 Phishing Simulation</h1>
-        <span class="progress" id="progress-text">Loading...</span>
-    </header>
+<body class="bg-darkbg text-white font-sans antialiased min-h-screen flex flex-col">
 
-    <div id="progress-bar-container" style="display: none;">
-        <div class="progress-bar"><div id="progress-fill" style="width: 0%"></div></div>
-    </div>
+    <!-- UNIVERSAL NAVBAR -->
+    <nav class="fixed w-full top-0 z-50 bg-darkbg/90 backdrop-blur-md border-b border-borderlight">
+        <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
+            <a href="/" class="flex items-center gap-3">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" class="h-8 w-8 rounded-full object-cover">
+                <span class="text-lg font-bold tracking-widest uppercase">CyberFit</span>
+            </a>
+            <div class="flex items-center gap-6">
+                <a href="/dashboard" class="text-xs font-semibold tracking-widest uppercase bg-white text-black px-4 py-2 rounded-md hover:bg-gray-200 transition">← Dashboard</a>
+            </div>
+        </div>
+    </nav>
 
-    <div id="app"></div>
+    <main class="flex-grow pt-24 px-6 max-w-4xl mx-auto w-full pb-12">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold mb-2">Phishing Simulation</h1>
+            <p class="text-gray-400">Can you spot the fake emails? Analyze the sender and content carefully.</p>
+        </div>
+
+        <div id="app" class="bg-panel border border-borderlight rounded-xl p-8">
+            <!-- The JavaScript will inject the game here -->
+        </div>
+    </main>
 
     <script>
         const TOKEN_KEY = 'cyberfit_token';
