@@ -1,8 +1,12 @@
-from huggingface_hub import InferenceClient
+
 import re
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Initialize the client (you can get a free token from huggingface.co/settings/tokens)
-client = InferenceClient(model="facebook/bart-large-mnli", token="YOUR_HF_TOKEN")
+#client = InferenceClient(model="facebook/bart-large-mnli", token=os.getenv("HF_TOKEN"))
 
 def analyze_scam_message(text):
     text_lower = text.lower()
@@ -22,21 +26,27 @@ def analyze_scam_message(text):
     
     # --- Layer 2: AI-Powered Analysis via Hugging Face ---
     # Use zero-shot classification to see if the text matches a scam pattern
-    candidate_labels = ["a scam or phishing attempt", "a legitimate message"]
-    
+    #candidate_labels = ["a scam or phishing attempt", "a legitimate message"]
+    is_scam = False
+    confidence=0.0
     try:
+         
         # The API call
-        ai_result = client.zero_shot_classification(
+         from huggingface_hub import InferenceClient
+         client = InferenceClient(model="facebook/bart-large-mnli", token=os.getenv("HF_TOKEN"))
+        
+         candidate_labels = ["a scam or phishing attempt", "a legitimate message"]
+         ai_result = client.zero_shot_classification(
             text, 
             candidate_labels=candidate_labels,
             hypothesis_template="This text is {}."
         )
         
         # Extract the top prediction
-        top_prediction = ai_result['labels'][0]
-        confidence = ai_result['scores'][0]
+         top_prediction = ai_result['labels'][0]
+         confidence = ai_result['scores'][0]
         
-        is_scam = top_prediction == candidate_labels[0]
+         is_scam = top_prediction == candidate_labels[0]
         
     except Exception as e:
         print(f"AI API Error: {e}")

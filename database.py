@@ -51,6 +51,14 @@ def init_db():
                 verdict TEXT NOT NULL,
                 checked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+            CREATE TABLE IF NOT EXISTS guardian_links (
+    id SERIAL PRIMARY KEY,
+    guardian_id INTEGER REFERENCES users(id),
+    token VARCHAR(50) UNIQUE NOT NULL,
+    parent_name VARCHAR(100),
+    parent_phone VARCHAR(20),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
             CREATE TABLE IF NOT EXISTS reports (
                 id SERIAL PRIMARY KEY,
