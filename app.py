@@ -14,7 +14,6 @@ import random
 import smtplib
 from email.mime.text import MIMEText
 from flask_dance.contrib.google import make_google_blueprint, google
-from triage import analyze_scam_message
 
 # Content Imports
 from phishing_content import PHISHING_QUESTIONS
@@ -503,7 +502,12 @@ def google_authorized():
             print(f"YOUR OTP IS: {otp}")
             print("=======================================\n")
 
-            send_email_otp(email, otp)
+            try:
+
+                pass
+            #send_email_otp(email, otp)
+            except Exception as e:
+                print(f"Email failed to send, but OTP log in :{e}")
             return redirect(f'/verify-email?user_id={user_id}')
     finally:
         conn.close()
@@ -526,7 +530,9 @@ def verify_email():
                 return "❌ Invalid OTP. Please try again.", 400
             
             # Check expiry
-            expiry = datetime.strptime(str(user['otp_expiry']), '%Y-%m-%d %H:%M:%S.%f')
+            otp_expiry = user['otp_expiry']
+            if isinstance(otp_expiry, str):
+                expiry = datetime.strptime(str(user['otp_expiry']), '%Y-%m-%d %H:%M:%S.%f')
             if datetime.now() > expiry:
                 return "❌ OTP Expired. Please log in again.", 400
                 
@@ -582,6 +588,7 @@ def triage_page():
 @app.route('/api/triage/analyze', methods=['POST'])
 @token_required
 def analyze_text():
+    from triage import analyze_scam_message
     data = request.get_json(silent=True) or {}
     text = data.get('text', '')
     
