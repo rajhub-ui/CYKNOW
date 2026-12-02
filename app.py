@@ -53,19 +53,38 @@ app.register_blueprint(google_bp, url_prefix="/login")
 SENDER_EMAIL = os.getenv("SENDER_EMAIL")
 SENDER_PASSWORD = os.getenv("SENDER_PASSWORD")
 
+import requests # Make sure this is imported at the top of app.py
+
 def send_email_otp(receiver_email, otp):
-    msg = MIMEText(f"Welcome to CyberFit!\n\nYour verification code is: {otp}\n\nThis code expires in 10 minutes.")
-    msg['Subject'] = 'CyberFit - Your Verification Code'
-    msg['From'] = SENDER_EMAIL
-    msg['To'] = receiver_email
+    api_key = os.getenv("RESEND_API_KEY")
+    
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json"
+    }
+    
+    data = {
+        "from": "CyberFit Security <onboarding@resend.dev>", # Resend's free testing domain
+        "to": [receiver_email],
+        "subject": "CyberFit - Your Verification Code",
+        "html": f"""
+            <div style="font-family: Arial, sans-serif; padding: 20px; text-align: center;">
+                <h2 style="color: #1a237e;">Welcome to CyberFit!</h2>
+                <p>Your verification code is:</p>
+                <h1 style="font-size: 32px; letter-spacing: 5px; color: #111;">{otp}</h1>
+                <p style="color: #666; font-size: 14px;">This code expires in 10 minutes.</p>
+            </div>
+        """
+    }
     
     try:
-        with smtplib.SMTP_SSL('smtp.gmail.com', 465) as server:
-            server.login(SENDER_EMAIL, SENDER_PASSWORD)
-            server.sendmail(SENDER_EMAIL, receiver_email, msg.as_string())
+        response = requests.post("https://api.resend.com/emails", headers=headers, json=data)
+        if response.status_code == 200:
+            print(f"✅ Email successfully sent to {receiver_email}")
+        else:
+            print(f"❌ Resend API Error: {response.text}")
     except Exception as e:
-        print(f"Error sending email: {e}")
-
+        print(f"❌ Error sending email via API: {e}")
 with app.app_context():
     init_db()
 
