@@ -526,17 +526,6 @@ def google_authorized():
         
     finally:
         conn.close()
-    return '''
-        <div style="font-family: sans-serif; text-align: center; margin-top: 100px;">
-            <h2>Check Your Email</h2>
-            <p>We sent a 6-digit code to your email address.</p>
-            <form method="POST">
-                <input type="text" name="otp" placeholder="Enter OTP" style="padding: 10px; font-size: 18px; letter-spacing: 5px; text-align: center;" required>
-                <br><br>
-                <button type="submit" style="padding: 10px 20px; background: #1a237e; color: white; border: none; border-radius: 5px;">Verify</button>
-            </form>
-        </div>
-    '''
 
 # ============ REPORTING ============
 @app.route('/api/report-1930', methods=['POST'])
