@@ -480,6 +480,7 @@ def malicious_app_submit():
 # ============ GOOGLE LOGIN & OTP FLOW ============
 
 @app.route('/google_callback')
+@app.route('/google_callback')
 def google_authorized():
     if not google.authorized:
         return redirect(url_for("google.login"))
@@ -496,74 +497,35 @@ def google_authorized():
     conn = get_db()
     try:
         cur = conn.cursor()
+        # Check if the user exists
         cur.execute('SELECT * FROM users WHERE email = %s OR google_id = %s', (email, google_id))
         user = cur.fetchone()
         
-        if user and user['is_verified']:
-            token = create_token(user['id'], user['email'])
-            session['user_id'] = user['id']
-            return redirect(f'/dashboard?token={token}') 
-        
+        if user:
+            # If they exist but are somehow unverified, verify them now
+            if not user['is_verified']:
+                cur.execute('UPDATE users SET is_verified = 1, otp_code = NULL WHERE id = %s', (user['id'],))
+                conn.commit()
+            
+            user_id = user['id']
         else:
-            otp = str(random.randint(100000, 999999))
-            expiry = datetime.now() + timedelta(minutes=10)
-            
-            if user:
-                cur.execute('UPDATE users SET otp_code = %s, otp_expiry = %s WHERE id = %s', (otp, expiry, user['id']))
-                user_id = user['id']
-            else:
-                cur.execute('INSERT INTO users (name, email, google_id, is_verified, otp_code, otp_expiry) VALUES (%s, %s, %s, 0, %s, %s) RETURNING id', 
-                            (name, email, google_id, otp, expiry))
-                user_id = cur.fetchone()['id']
+            # Create new user and INSTANTLY verify them since Google already did
+            cur.execute(
+                'INSERT INTO users (name, email, google_id, is_verified) VALUES (%s, %s, %s, 1) RETURNING id', 
+                (name, email, google_id)
+            )
             conn.commit()
-            
-            print(f"\n=== 🚨 MOCK EMAIL SENT TO {email} ===")
-            print(f"YOUR OTP IS: {otp}")
-            print("=======================================\n")
+            user_id = cur.fetchone()['id']
 
-            try:
-
-                pass
-            #send_email_otp(email, otp)
-            except Exception as e:
-                print(f"Email failed to send, but OTP log in :{e}")
-            return redirect(f'/verify-email?user_id={user_id}')
+        # Generate JWT token and log them in immediately
+        token = create_token(user_id, email)
+        session['user_id'] = user_id
+        
+        # Send them straight to the dashboard
+        return redirect(f'/dashboard?token={token}')
+        
     finally:
         conn.close()
-
-
-@app.route('/verify-email', methods=['GET', 'POST'])
-def verify_email():
-    user_id = request.args.get('user_id')
-    
-    if request.method == 'POST':
-        entered_otp = request.form.get('otp')
-        
-        conn = get_db()
-        try:
-            cur = conn.cursor()
-            cur.execute('SELECT * FROM users WHERE id = %s', (user_id,))
-            user = cur.fetchone()
-            
-            if not user or user['otp_code'] != entered_otp:
-                return "❌ Invalid OTP. Please try again.", 400
-            
-            # Check expiry
-            otp_expiry = user['otp_expiry']
-            if isinstance(otp_expiry, str):
-                expiry = datetime.strptime(str(user['otp_expiry']), '%Y-%m-%d %H:%M:%S.%f')
-            if datetime.now() > expiry:
-                return "❌ OTP Expired. Please log in again.", 400
-                
-            cur.execute('UPDATE users SET is_verified = 1, otp_code = NULL WHERE id = %s', (user_id,))
-            conn.commit()
-            
-            token = create_token(user['id'], user['email'])
-            session['user_id'] = user['id']
-            return redirect(f'/dashboard?token={token}') 
-        finally:
-            conn.close()
-
     return '''
         <div style="font-family: sans-serif; text-align: center; margin-top: 100px;">
             <h2>Check Your Email</h2>
