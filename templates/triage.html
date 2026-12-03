@@ -103,9 +103,18 @@
                 });
                 
                 const data = await res.json();
+                if (res.status === 429) {
+                    alert(data.error); // Shows our custom "Whoa there!" message
+                    return;
+                }
+
+                if (!res.ok) {
+                    alert(data.error || "An error occurred");
+                    return;
+                }
                 renderResult(data);
             } catch (e) {
-                alert("Network error.");
+                alert("Network error.Please try again.");
             } finally {
                 btn.textContent = "Analyze for Scam Tactics";
                 btn.disabled = false;

@@ -14,6 +14,8 @@ import random
 import smtplib
 from email.mime.text import MIMEText
 from flask_dance.contrib.google import make_google_blueprint, google
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 
 # Content Imports
 from phishing_content import PHISHING_QUESTIONS
@@ -24,6 +26,14 @@ from learning_content import LEARNING_MODULES
 from translations import TRANSLATIONS
 from werkzeug.middleware.proxy_fix import ProxyFix
 app = Flask(__name__)
+
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=["200 per day", "50 per hour"], # Global limits for the whole app
+    storage_uri="memory://", # Stores limits in RAM (perfect for Render's free tier)
+    strategy="fixed-window"
+)
 
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 CORS(app)
@@ -172,6 +182,7 @@ def register():
         conn.close()
 
 @app.route('/api/auth/login', methods=['POST'])
+@limiter.limit("5 per minute")
 def login():
     data = request.get_json(silent=True) or {}
     email = (data.get('email') or '').strip().lower()
@@ -557,6 +568,7 @@ def triage_page():
 
 @app.route('/api/triage/analyze', methods=['POST'])
 @token_required
+@limiter.limit("5 per minute")
 def analyze_text():
     from triage import analyze_scam_message
     data = request.get_json(silent=True) or {}
@@ -571,6 +583,12 @@ def analyze_text():
 @app.route('/report')
 def report_page():
     return render_template('report.html')
+
+@app.errorhandler(429)
+def ratelimit_handler(e):
+    return jsonify({
+        'error': 'Whoa there! You are analyzing messages too fast. Please wait 60 seconds and try again.'
+    }), 429
 
 if __name__ == '__main__':
     app.run(debug=True, port=3000)
