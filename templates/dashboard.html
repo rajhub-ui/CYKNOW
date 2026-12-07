@@ -57,7 +57,7 @@
 
         <!-- PLAYGROUNDS GRID -->
         <h2 class="text-xl font-semibold mb-6">{{ t.playgrounds }}</h2>
-        <div class="grid md:grid-cols-3 gap-6 mb-12">
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
             <a href="/phishing" class="group bg-panel border border-borderlight p-8 rounded-xl hover:border-white/30 transition duration-300">
                 <div class="text-xs font-bold tracking-widest text-blue-400 uppercase mb-4">Simulation</div>
                 <h3 class="text-lg font-bold mb-2">{{ t.pg_phishing }}</h3>
@@ -75,6 +75,12 @@
                 <h3 class="text-lg font-bold mb-2">{{ t.pg_app }}</h3>
                 <p class="text-sm text-gray-400 mb-6 leading-relaxed">{{ t.pg_app_desc }}</p>
                 <div class="text-sm font-semibold text-white flex items-center gap-2 group-hover:gap-4 transition-all">{{ t.btn_quiz }} <span>→</span></div>
+            </a>
+                        <a href="/mule-account" class="group bg-panel border border-borderlight p-8 rounded-xl hover:border-white/30 transition duration-300">
+                <div class="text-xs font-bold tracking-widest text-yellow-400 uppercase mb-4">Simulation</div>
+                <h3 class="text-lg font-bold mb-2">{{ t.pg_mule }}</h3>
+                <p class="text-sm text-gray-400 mb-6 leading-relaxed">{{ t.pg_mule_desc }}</p>
+                <div class="text-sm font-semibold text-white flex items-center gap-2 group-hover:gap-4 transition-all">{{ t.btn_start }} <span>→</span></div>
             </a>
         </div>
 

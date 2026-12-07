@@ -16,7 +16,8 @@ TRANSLATIONS = {
         'no_account': "Don't have an account yet?",
         'has_account': "Already have an account?",
         'terms': 'By continuing, you agree to our Terms & Conditions and acknowledge our Privacy Policy.',
-        
+        'pg_mule': 'The Mule Trap',
+        'pg_mule_desc': 'Learn how scammers trick people into laundering stolen money through their bank accounts.',
         # Dashboard
         'dash_title': 'Dashboard Overview',
         'welcome_user': 'Welcome back',
@@ -200,6 +201,8 @@ TRANSLATIONS = {
         'survey_q4_a': 'बिल्कुल भी आश्वस्त नहीं',
         'survey_q4_b': 'कुछ हद तक आश्वस्त',
         'survey_q4_c': 'बहुत आश्वस्त',
-        'survey_btn': 'मेरा पर्सनल पाथ जनरेट करें'
+        'survey_btn': 'मेरा पर्सनल पाथ जनरेट करें',
+        'pg_mule': 'म्यूल ट्रैप (मनी लॉन्ड्रिंग)',
+        'pg_mule_desc': 'जानें कि जालसाज लोगों को उनके बैंक खातों के माध्यम से चोरी के पैसे लॉन्डर करने के लिए कैसे फंसाते हैं।',
     }
 }

@@ -16,6 +16,7 @@ from email.mime.text import MIMEText
 from flask_dance.contrib.google import make_google_blueprint, google
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from mule_content import MULE_SCENARIO
 
 # Content Imports
 from phishing_content import PHISHING_QUESTIONS
@@ -589,6 +590,48 @@ def ratelimit_handler(e):
     return jsonify({
         'error': 'Whoa there! You are analyzing messages too fast. Please wait 60 seconds and try again.'
     }), 429
+
+@app.route('/api/mule/questions')
+@token_required
+def mule_questions():
+    # Get user's difficulty level and language
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute('SELECT difficulty_level FROM users WHERE id = %s', (g.user_id,))
+        user = cur.fetchone()
+        level = user['difficulty_level'] if user and user['difficulty_level'] != 'unassessed' else 'beginner'
+    finally:
+        conn.close()
+
+    lang = session.get('lang', 'en')
+    
+    # Get the specific scenario based on level and language
+    scenario = MULE_SCENARIO.get(level, MULE_SCENARIO['beginner'])[lang]
+    return jsonify(scenario)
+
+@app.route('/api/mule/submit', methods=['POST'])
+@token_required
+def mule_submit():
+    data = request.get_json(silent=True) or {}
+    score = int(data.get('score', 0))
+    
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            'INSERT INTO attempts (user_id, module_type, score, answers_json) VALUES (%s, %s, %s, %s)',
+            (g.user_id, 'mule_account', score, json.dumps({'completed': True}))
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'status': 'ok'})
+
+@app.route('/mule-account')
+def mule_account_page():
+    if 'user_id' not in session: return redirect('/test')
+    return render_template('mule_account.html')
 
 if __name__ == '__main__':
     app.run(debug=True, port=3000)
