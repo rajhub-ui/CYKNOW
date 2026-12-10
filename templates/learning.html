@@ -2,101 +2,77 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CyberFit — Learning Center</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: system-ui, sans-serif; background: #f0f4f8; margin: 0; padding: 5rem 1rem 2rem; color: #222; }
-        .container { max-width: 1000px; margin: 0 auto; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
-        h1 { color: #1a237e; margin: 0; font-size: 1.8rem; }
-        
-        /* Updated Grid to fit 4 cards */
-        .hub-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
-        @media(min-width: 768px) { .hub-grid { grid-template-columns: 1fr 1fr; } }
-        @media(min-width: 1024px) { .hub-grid { grid-template-columns: 1fr 1fr 1fr 1fr; } }
-        
-        .hub-card { background: white; border-radius: 12px; padding: 2rem 1.5rem; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-decoration: none; color: #222; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; justify-content: space-between; border-top: 6px solid #3949ab; }
-        .hub-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
-        .hub-card .icon { font-size: 3rem; margin-bottom: 1rem; }
-        .hub-card h3 { margin: 0 0 0.5rem; color: #1a237e; font-size: 1.1rem; }
-        .hub-card p { color: #666; font-size: 0.85rem; line-height: 1.5; margin-bottom: 1.5rem; flex-grow: 1; }
-        .start-btn { background: #e3f2fd; color: #1565c0; padding: 0.75rem; border-radius: 8px; font-weight: bold; font-size: 0.9rem; }
-
-        /* UNIVERSAL NAVIGATION HEADER STYLES */
-        .nav-header { position: fixed; top: 0; left: 0; width: 100%; height: 64px; background: #ffffff; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; z-index: 9999; box-shadow: 0 2px 10px rgba(0,0,0,0.03); box-sizing: border-box; }
-        .nav-header a { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
-        .nav-header .logo { height: 35px; width: 35px; border-radius: 50%; object-fit: cover; }
-        .nav-header .brand-name { font-weight: 800; color: #111; font-size: 1.2rem; letter-spacing: -0.5px; }
-        .nav-header .back-btn { color: #475569; font-weight: 600; font-size: 0.9rem; background: #f1f5f9; padding: 0.5rem 1rem; border-radius: 8px; transition: background 0.2s; }
-        .nav-header .back-btn:hover { background: #e2e8f0; }
-    </style>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { darkbg: '#050505', panel: '#0a0a0a', borderlight: 'rgba(255,255,255,0.1)' } } } }
+    </script>
 </head>
-<body>
-    <!-- UNIVERSAL NAVIGATION HEADER -->
-    <div class="nav-header">
-        <!-- Logo (Clickable to Home) -->
-        <a href="/" title="Go to Homepage">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo">
-            <span class="brand-name">CyberFit</span>
-        </a>
+<body class="bg-darkbg text-white font-sans antialiased min-h-screen flex flex-col">
 
-        <!-- Back to Dashboard Arrow -->
-        <a href="/dashboard" class="back-btn">
-            ← Back to Dashboard
-        </a>
-    </div>
-
-    <div class="container">
-        <header>
-            <div>
-                <h1>📚 {{ t.learning_center }}</h1>
-                <span style="font-size: 0.9rem; background: #e3f2fd; color: #1565c0; padding: 0.3rem 0.6rem; border-radius: 4px; font-weight: bold; text-transform: uppercase; display: inline-block; margin-top: 0.5rem;">
-                    Path: {{ user_level }}
-                </span>
+    <!-- UNIVERSAL NAVBAR -->
+    <nav class="fixed w-full top-0 z-50 bg-darkbg/90 backdrop-blur-md border-b border-borderlight">
+        <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
+            <a href="/" class="flex items-center gap-3">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" class="h-8 w-8 rounded-full object-cover">
+                <span class="text-lg font-bold tracking-widest uppercase">CyberFit</span>
+            </a>
+            <div class="flex items-center gap-6">
+                <div class="hidden md:flex items-center gap-2 text-xs font-bold border border-borderlight rounded-full px-3 py-1 bg-white/5">
+                    <a href="/set_language/en" class="{% if current_lang == 'en' %}text-white{% else %}text-gray-500 hover:text-white{% endif %}">EN</a>
+                    <span class="text-gray-700">/</span>
+                    <a href="/set_language/hi" class="{% if current_lang == 'hi' %}text-white{% else %}text-gray-500 hover:text-white{% endif %}">HI</a>
+                </div>
+                <a href="/dashboard" class="text-xs font-semibold tracking-widest uppercase bg-white text-black px-4 py-2 rounded-md hover:bg-gray-200 transition">← Dashboard</a>
             </div>
-        </header>
+        </div>
+    </nav>
 
-        <div class="hub-grid">
-            <!-- Phishing Card -->
-            <a href="/learn/phishing" class="hub-card" style="border-top-color: #3949ab;">
-                <div class="icon">🎣</div>
-                <div>
-                    <h3>{{ t.pg_phishing }}</h3>
-                    <p>Learn how attackers use fake emails and links to steal your credentials.</p>
-                </div>
-                <div class="start-btn">Start Course →</div>
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow pt-24 px-6 max-w-7xl mx-auto w-full pb-12">
+        <div class="mb-10">
+            <h1 class="text-3xl font-bold mb-2">📚 {{ t.learning_center }}</h1>
+            <span class="text-xs font-bold tracking-widest uppercase bg-blue-900/30 text-blue-400 px-3 py-1 rounded-full border border-blue-800/50">
+                Path: {{ user_level }}
+            </span>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Phishing -->
+            <a href="/learn/phishing" class="group bg-panel border border-borderlight p-8 rounded-xl hover:border-white/30 transition duration-300 text-center flex flex-col items-center">
+                <div class="text-4xl mb-4">🎣</div>
+                <h3 class="text-lg font-bold mb-2">{{ t.pg_phishing }}</h3>
+                <p class="text-sm text-gray-400 mb-6 flex-grow">Learn how attackers use fake emails and links to steal your credentials.</p>
+                <div class="text-sm font-semibold text-white w-full bg-white/5 py-2 rounded-lg group-hover:bg-white/10 transition">Start Course →</div>
             </a>
 
-            <!-- Digital Arrest Card -->
-            <a href="/learn/digital_arrest" class="hub-card" style="border-top-color: #c62828;">
-                <div class="icon">🚨</div>
-                <div>
-                    <h3>{{ t.pg_arrest }}</h3>
-                    <p>Understand the psychological tactics used by fake police officers.</p>
-                </div>
-                <div class="start-btn">Start Course →</div>
+            <!-- Digital Arrest -->
+            <a href="/learn/digital_arrest" class="group bg-panel border border-borderlight p-8 rounded-xl hover:border-white/30 transition duration-300 text-center flex flex-col items-center">
+                <div class="text-4xl mb-4">🚨</div>
+                <h3 class="text-lg font-bold mb-2">{{ t.pg_arrest }}</h3>
+                <p class="text-sm text-gray-400 mb-6 flex-grow">Understand the psychological tactics used by fake police officers.</p>
+                <div class="text-sm font-semibold text-white w-full bg-white/5 py-2 rounded-lg group-hover:bg-white/10 transition">Start Course →</div>
             </a>
 
-            <!-- Malicious Apps Card -->
-            <a href="/learn/malicious_app" class="hub-card" style="border-top-color: #2e7d32;">
-                <div class="icon">📱</div>
-                <div>
-                    <h3>{{ t.pg_app }}</h3>
-                    <p>Learn how to spot fake apps and dangerous permissions.</p>
-                </div>
-                <div class="start-btn">Start Course →</div>
+            <!-- Malicious Apps -->
+            <a href="/learn/malicious_app" class="group bg-panel border border-borderlight p-8 rounded-xl hover:border-white/30 transition duration-300 text-center flex flex-col items-center">
+                <div class="text-4xl mb-4">📱</div>
+                <h3 class="text-lg font-bold mb-2">{{ t.pg_app }}</h3>
+                <p class="text-sm text-gray-400 mb-6 flex-grow">Learn how to spot fake apps and dangerous permissions.</p>
+                <div class="text-sm font-semibold text-white w-full bg-white/5 py-2 rounded-lg group-hover:bg-white/10 transition">Start Course →</div>
             </a>
 
-            <!-- Mule Account Card (NEW) -->
-            <a href="/learn/mule_account" class="hub-card" style="border-top-color: #fbc02d;">
-                <div class="icon">💰</div>
-                <div>
-                    <h3>{{ t.pg_mule }}</h3>
-                    <p>Learn how scammers trick people into laundering stolen money through their bank accounts.</p>
-                </div>
-                <div class="start-btn">Start Course →</div>
+            <!-- Mule Account -->
+            <a href="/learn/mule_account" class="group bg-panel border border-borderlight p-8 rounded-xl hover:border-white/30 transition duration-300 text-center flex flex-col items-center">
+                <div class="text-4xl mb-4">💰</div>
+                <h3 class="text-lg font-bold mb-2">{{ t.pg_mule }}</h3>
+                <p class="text-sm text-gray-400 mb-6 flex-grow">Learn how scammers trick people into laundering stolen money.</p>
+                <div class="text-sm font-semibold text-white w-full bg-white/5 py-2 rounded-lg group-hover:bg-white/10 transition">Start Course →</div>
             </a>
         </div>
-    </div>
+    </main>
 </body>
 </html>

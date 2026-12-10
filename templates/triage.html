@@ -2,84 +2,66 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CyberFit — Scam Triage</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: system-ui, sans-serif; background: #121212; color: #eee; margin: 0; padding: 6rem 1rem 2rem; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
-        .container { background: #1e1e1e; border-radius: 16px; width: 100%; max-width: 600px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
-        h1 { margin: 0; font-size: 1.4rem; color: #ff5252; }
-        
-        .intro { color: #aaa; font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.5; }
-        
-        textarea { width: 100%; height: 150px; background: #2a2a2a; border: 1px solid #444; color: #fff; padding: 1rem; border-radius: 8px; font-family: inherit; font-size: 1rem; resize: none; margin-bottom: 1rem; }
-        textarea:focus { outline: none; border-color: #ff5252; }
-        
-        .analyze-btn { width: 100%; padding: 1rem; background: #c62828; color: white; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: background 0.2s; }
-        .analyze-btn:hover { background: #b71c1c; }
-        
-        /* Result Area */
-        #result-area { display: none; margin-top: 1.5rem; padding: 1.5rem; border-radius: 8px; background: #2a2a2a; border-left: 6px solid #c62828; }
-        .risk-meter { font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem; }
-        .explanation { font-size: 1rem; line-height: 1.5; margin-bottom: 1rem; }
-        .flags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
-        .flag-badge { background: #444; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
-        
-        .action-btns { display: flex; gap: 1rem; }
-        .action-btn { flex: 1; padding: 0.75rem; text-align: center; text-decoration: none; border-radius: 8px; font-weight: bold; color: white; }
-        .btn-call { background: #2e7d32; }
-        .btn-report { background: #1565c0; }
-
-        /* UNIVERSAL NAVIGATION HEADER STYLES */
-        .nav-header { position: fixed; top: 0; left: 0; width: 100%; height: 64px; background: #ffffff; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; z-index: 9999; box-shadow: 0 2px 10px rgba(0,0,0,0.03); box-sizing: border-box; }
-        .nav-header a { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
-        .nav-header .logo { height: 35px; width: 35px; border-radius: 50%; object-fit: cover; }
-        .nav-header .brand-name { font-weight: 800; color: #111; font-size: 1.2rem; letter-spacing: -0.5px; }
-        .nav-header .back-btn { color: #475569; font-weight: 600; font-size: 0.9rem; background: #f1f5f9; padding: 0.5rem 1rem; border-radius: 8px; transition: background 0.2s; }
-        .nav-header .back-btn:hover { background: #e2e8f0; }
-    </style>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    
+    <!-- Tailwind CSS & Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = { 
+            theme: { 
+                extend: { 
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }, 
+                    colors: { darkbg: '#050505', panel: '#0a0a0a', borderlight: 'rgba(255,255,255,0.1)' } 
+                } 
+            } 
+        }
+    </script>
 </head>
-<body>
-    <!-- UNIVERSAL NAVIGATION HEADER -->
-    <div class="nav-header">
-        <!-- Logo (Clickable to Home) -->
-        <a href="/" title="Go to Homepage">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo">
-            <span class="brand-name">CyberFit</span>
-        </a>
+<body class="bg-darkbg text-white font-sans antialiased min-h-screen flex flex-col">
 
-        <!-- Back to Dashboard Arrow -->
-        <a href="/dashboard" class="back-btn">
-            ← Back to Dashboard
-        </a>
-    </div>
+    <!-- UNIVERSAL NAVBAR -->
+    <nav class="fixed w-full top-0 z-50 bg-darkbg/90 backdrop-blur-md border-b border-borderlight">
+        <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
+            <a href="/" class="flex items-center gap-3">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" class="h-8 w-8 rounded-full object-cover">
+                <span class="text-lg font-bold tracking-widest uppercase">CyberFit</span>
+            </a>
+            <a href="/dashboard" class="text-xs font-semibold tracking-widest uppercase bg-white text-black px-4 py-2 rounded-md hover:bg-gray-200 transition">← Dashboard</a>
+        </div>
+    </nav>
 
-    <div class="container">
-        <header>
-            <h1>🚨 Scam Triage</h1>
-        </header>
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow pt-24 px-6 max-w-3xl mx-auto w-full pb-12">
         
-        <div class="intro">
-            Are you on a suspicious call or received a strange message? Paste the text here. Our engine will analyze the psychological tactics being used against you.
+        <div class="mb-8 text-center md:text-left">
+            <h1 class="text-3xl font-bold mb-2 text-red-500">🚨 Scam Triage</h1>
+            <p class="text-gray-400 leading-relaxed">Are you on a suspicious call or received a strange message? Paste the text here. Our AI engine will analyze the psychological tactics being used against you.</p>
         </div>
 
-        <textarea id="scam-text" placeholder="Paste the SMS/WhatsApp message, or type what the caller is saying (e.g., 'I am from CBI, you have 2 hours to pay a clearance fee')..."></textarea>
-        <button class="analyze-btn" onclick="analyze()">Analyze for Scam Tactics</button>
-
-        <div id="result-area">
-            <div class="risk-meter" id="risk-level"></div>
-            <div class="explanation" id="explanation"></div>
+        <div class="bg-panel border border-borderlight rounded-2xl p-6 md:p-8 shadow-lg">
+            <textarea id="scam-text" class="w-full h-40 bg-darkbg border border-borderlight rounded-xl p-4 text-white focus:outline-none focus:border-red-500 transition resize-none mb-4" placeholder="Paste the SMS/WhatsApp message, or type what the caller is saying (e.g., 'I am from CBI, you have 2 hours to pay a clearance fee')..."></textarea>
             
-            <div style="font-size: 0.85rem; color:#888; margin-bottom:0.5rem;">Detected Tactics:</div>
-            <div class="flags" id="flags"></div>
+            <button class="analyze-btn w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-lg transition shadow-md" onclick="analyze()">Analyze for Scam Tactics</button>
 
-            <div class="action-btns">
-                <a href="tel:1930" class="action-btn btn-call">📞 Call 1930</a>
-                <a href="/contacts" class="action-btn btn-report">📋 View Contacts</a>
+            <!-- Result Area -->
+            <div id="result-area" class="hidden mt-8 p-6 bg-darkbg border border-borderlight rounded-xl" style="border-left: 6px solid transparent;">
+                <div class="risk-meter text-2xl font-bold mb-2" id="risk-level"></div>
+                <div class="explanation text-gray-300 leading-relaxed mb-4" id="explanation"></div>
+                
+                <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Detected Tactics:</div>
+                <div class="flags flex flex-wrap gap-2 mb-6" id="flags"></div>
+
+                <div class="action-btns flex flex-col sm:flex-row gap-3">
+                    <a href="tel:1930" class="flex-1 text-center bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-lg transition">📞 Call 1930</a>
+                    <a href="/contacts" class="flex-1 text-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg transition">📋 View Contacts</a>
+                </div>
             </div>
         </div>
-    </div>
+    </main>
 
     <script>
         const token = localStorage.getItem('cyberfit_token');
@@ -89,6 +71,7 @@
             if (!text.trim()) { alert("Please paste a message first."); return; }
 
             const btn = document.querySelector('.analyze-btn');
+            const originalText = btn.textContent;
             btn.textContent = "Analyzing...";
             btn.disabled = true;
 
@@ -103,8 +86,9 @@
                 });
                 
                 const data = await res.json();
+                
                 if (res.status === 429) {
-                    alert(data.error); // Shows our custom "Whoa there!" message
+                    alert(data.error); 
                     return;
                 }
 
@@ -114,16 +98,16 @@
                 }
                 renderResult(data);
             } catch (e) {
-                alert("Network error.Please try again.");
+                alert("Network error. Please try again.");
             } finally {
-                btn.textContent = "Analyze for Scam Tactics";
+                btn.textContent = originalText;
                 btn.disabled = false;
             }
         }
 
         function renderResult(data) {
             const resultArea = document.getElementById('result-area');
-            resultArea.style.display = 'block';
+            resultArea.classList.remove('hidden');
             resultArea.style.borderLeftColor = data.color;
 
             const riskLevel = document.getElementById('risk-level');
@@ -134,12 +118,13 @@
 
             const flagsDiv = document.getElementById('flags');
             flagsDiv.innerHTML = '';
+            
             if (data.detected_pillars.length > 0) {
                 data.detected_pillars.forEach(flag => {
-                    flagsDiv.innerHTML += `<span class="flag-badge">${flag}</span>`;
+                    flagsDiv.innerHTML += `<span class="bg-white/10 text-gray-300 px-3 py-1 rounded-md text-xs font-bold border border-white/5">${flag}</span>`;
                 });
             } else {
-                flagsDiv.innerHTML = `<span class="flag-badge" style="background:#333; color:#888;">None detected</span>`;
+                flagsDiv.innerHTML = `<span class="bg-white/5 text-gray-500 px-3 py-1 rounded-md text-xs font-bold border border-white/5">None detected</span>`;
             }
         }
     </script>
