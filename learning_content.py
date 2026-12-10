@@ -199,8 +199,77 @@ LEARNING_MODULES = {
                     '⚠️ओवरले हमले: मैलवेयर "Draw over other apps" का उपयोग करके आपके असली बैंक ऐप के ऊपर एक नकली बैंक लॉगिन स्क्रीन दिखाता है।',
                     '🚨APK का खतरा: Play Store के बाहर से डाउनलोड किए गए APK की सुरक्षा जांच नहीं होती है। इनमें अक्सर ट्रोजन होते हैं।',
                     '🛡️अलग रखें: अगर आपको कोई जोखिम भरा APK चलाना ही है, तो इसे सुरक्षित फोल्डर में चलाएं, अपने मुख्य फोन में नहीं।'
+                    ]
+                }
+            }
+        },
+        'mule_account': {
+        'beginner': {
+            'en': {
+                'title': '💰 What is a Mule Account? (Beginner)',
+                'intro': 'A Mule Account is a bank account used by criminals to hide stolen money.',
+                'image': 'mule_card.jpg',
+                'points': [
+                    'The Trap: Scammers offer "Work From Home" jobs where you just receive money and transfer it to someone else.',
+                    'Easy Money: They will offer you a commission (e.g., ₹2,000) for every transfer. This is illegal.',
+                    'The Consequence: If you rent out your bank account, the police will freeze it and arrest you for money laundering.'
+                ]
+            },
+            'hi': {
+                'title': '💰 म्यूल अकाउंट क्या है? (बुनियादी बातें)',
+                'intro': 'म्यूल अकाउंट एक बैंक खाता है जिसका इस्तेमाल अपराधी चोरी के पैसे छिपाने के लिए करते हैं।',
+                'image': 'mule_card.jpg',
+                'points': [
+                    'जाल: जालसाज "वर्क फ्रॉम होम" नौकरी का ऑफर देते हैं जहां आपको बस पैसे प्राप्त करके किसी और को ट्रांसफर करने होते हैं।',
+                    'आसान पैसा: वे आपको हर ट्रांसफर के लिए कमीशन (जैसे ₹2,000) देंगे। यह अवैध है।',
+                    'परिणाम: यदि आप अपना बैंक खाता किराए पर देते हैं, तो पुलिस उसे फ्रीज कर देगी और आपको मनी लॉन्ड्रिंग के आरोप में गिरफ्तार कर लेगी।'
+                ]
+            }
+        },
+        'intermediate': {
+            'en': {
+                'title': '💰 The "Friend" Trap (Intermediate)',
+                'intro': 'Scammers often use compromised WhatsApp accounts of your friends to ask for this favor.',
+                'image': 'mule_card.jpg',
+                'points': [
+                    'The Borrowed Account: A "friend" asks to borrow your account for a client payment because their account is blocked.',
+                    'The Red Flag: They ask you to withdraw the cash and give it to an "associate" or "delivery boy".',
+                    'The Law: Under the PMLA (Prevention of Money Laundering Act), even if you didn\'t know the money was stolen, you are legally liable.'
+                ]
+            },
+            'hi': {
+                'title': '💰 दोस्ती का जाल (इंटरमीडिएट)',
+                'intro': 'जालसाज अक्सर आपके दोस्तों के हैक किए गए व्हाट्सएप अकाउंट का इस्तेमाल करके यह एहसान मांगते हैं।',
+                'image': 'mule_card.jpg',
+                'points': [
+                    'उधार लिया गया खाता: एक "दोस्त" क्लाइंट के भुगतान के लिए आपका खाता उधार मांगता है क्योंकि उसका खाता ब्लॉक है।',
+                    'खतरे का संकेत: वे आपसे कैश निकालकर किसी "सहयोगी" या "डिलीवरी बॉय" को देने के लिए कहते हैं।',
+                    'कानून: PMLA के तहत, भले ही आपको नहीं पता था कि पैसा चोरी का है, आप कानूनी रूप से जिम्मेदार हैं।'
+                ]
+            }
+        },
+        'advanced': {
+            'en': {
+                'title': '💰 The Merchant Exploit (Advanced)',
+                'intro': 'How scammers use "overpayment" scams to turn business owners into mules.',
+                'image': 'mule_card.jpg',
+                'points': [
+                    'The Overpayment Scam: A scammer "accidentally" transfers too much money to your merchant account and asks you to refund the difference to a different account.',
+                    'The Reversal: The original transfer was made using stolen funds. The bank will reverse it, and you lose the money you "refunded".',
+                    'The Freeze: Your merchant account gets flagged for fraud, ruining your business credit score.'
+                ]
+            },
+            'hi': {
+                'title': '💰 मर्चेंट एक्सप्लॉइट (एडवांस्ड)',
+                'intro': 'जालसाज "ओवरपेमेंट" घोटालों का उपयोग करके व्यवसायियों को म्यूल में कैसे बदलते हैं।',
+                'image': 'mule_card.jpg',
+                'points': [
+                    'ओवरपेमेंट स्कैम: एक जालसाज "गलती से" आपके मर्चेंट खाते में अधिक पैसे ट्रांसफर कर देता है और आपसे बाकी पैसे किसी और खाते में वापस करने के लिए कहता है।',
+                    'रिवर्सल: मूल ट्रांसफर चोरी के धन का उपयोग करके किया गया था। बैंक इसे वापस ले लेगा, और आप "वापस किए गए" पैसे खो देंगे।',
+                    'फ्रीज: आपका मर्चेंट अकाउंट धोखाधड़ी के लिए फ्लैग हो जाता है, जिससे आपका बिजनेस क्रेडिट स्कोर खराब हो जाता है।'
                 ]
             }
         }
+    }
     }
 }
