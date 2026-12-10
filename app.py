@@ -633,5 +633,86 @@ def mule_account_page():
     if 'user_id' not in session: return redirect('/test')
     return render_template('mule_account.html')
 
+# ============ FORGOT PASSWORD FLOW ============
+
+@app.route('/forgot-password')
+def forgot_password_page():
+    return render_template('forgot_password.html')
+
+@app.route('/reset-password')
+def reset_password_page():
+    return render_template('reset_password.html')
+
+@app.route('/api/auth/forgot-password', methods=['POST'])
+def forgot_password():
+    data = request.get_json(silent=True) or {}
+    email = (data.get('email') or '').strip().lower()
+
+    if not email:
+        return jsonify({'error': 'Email is required'}), 400
+
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute('SELECT id FROM users WHERE email = %s', (email,))
+        user = cur.fetchone()
+
+        # SECURITY: Always return success, even if the email doesn't exist
+        # This prevents hackers from figuring out who has an account on CyberFit.
+        if user:
+            otp = str(random.randint(100000, 999999))
+            expiry = datetime.now() + timedelta(minutes=10)
+            
+            cur.execute('UPDATE users SET otp_code = %s, otp_expiry = %s WHERE email = %s', (otp, expiry, email))
+            conn.commit()
+            
+            # Send the actual email using Resend
+            try:
+                send_email_otp(email, otp)
+            except Exception as e:
+                print(f"Email failed to send: {e}")
+
+        return jsonify({'message': 'If the email exists, an OTP was sent.'})
+    finally:
+        conn.close()
+
+@app.route('/api/auth/reset-password', methods=['POST'])
+def reset_password():
+    data = request.get_json(silent=True) or {}
+    email = (data.get('email') or '').strip().lower()
+    otp = data.get('otp')
+    new_password = data.get('new_password')
+
+    if not email or not otp or not new_password:
+        return jsonify({'error': 'All fields are required'}), 400
+    
+    if len(new_password) < 6:
+        return jsonify({'error': 'Password must be at least 6 characters'}), 400
+
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute('SELECT id, otp_code, otp_expiry FROM users WHERE email = %s', (email,))
+        user = cur.fetchone()
+
+        if not user or user['otp_code'] != otp:
+            return jsonify({'error': 'Invalid OTP code.'}), 400
+
+        # Check if OTP expired
+        otp_expiry = user['otp_expiry']
+        if isinstance(otp_expiry, str):
+            otp_expiry = datetime.strptime(otp_expiry, '%Y-%m-%d %H:%M:%S.%f')
+            
+        if datetime.now() > otp_expiry:
+            return jsonify({'error': 'OTP has expired. Please request a new one.'}), 400
+
+        # Hash new password and update
+        hashed_pw = hash_password(new_password)
+        cur.execute('UPDATE users SET password_hash = %s, otp_code = NULL WHERE id = %s', (hashed_pw, user['id']))
+        conn.commit()
+
+        return jsonify({'message': 'Password reset successfully!'})
+    finally:
+        conn.close()
 if __name__ == '__main__':
     app.run(debug=True, port=3000)
