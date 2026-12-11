@@ -11,7 +11,8 @@
     </script>
 </head>
 <body class="bg-darkbg text-white font-sans antialiased min-h-screen flex flex-col pt-20">
-        <!-- UNIVERSAL ESCAPE NAVBAR -->
+
+    <!-- UNIVERSAL ESCAPE NAVBAR -->
     <nav class="fixed w-full top-0 z-[100] bg-darkbg/90 backdrop-blur-md border-b border-borderlight">
         <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
             <a href="/" class="flex items-center gap-3 text-decoration-none">
@@ -24,21 +25,10 @@
         </div>
     </nav>
 
-    <!-- UNIVERSAL NAVBAR -->
-    <nav class="fixed w-full top-0 z-50 bg-darkbg/90 backdrop-blur-md border-b border-borderlight">
-        <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
-            <a href="/" class="flex items-center gap-3">
-                <img src="{{ url_for('static', filename='images/logo.png') }}" class="h-8 w-8 rounded-full object-cover">
-                <span class="text-lg font-bold tracking-widest uppercase">CyberFit</span>
-            </a>
-            <a href="/dashboard" class="text-xs font-semibold tracking-widest uppercase bg-white text-black px-4 py-2 rounded-md hover:bg-gray-200 transition">← Dashboard</a>
-        </div>
-    </nav>
-
-    <main class="flex-grow pt-24 px-4 max-w-2xl mx-auto w-full pb-12 flex flex-col">
+    <main class="flex-grow px-4 max-w-2xl mx-auto w-full pb-12 flex flex-col pt-6">
         
         <!-- Chat Container -->
-        <div class="bg-panel border border-borderlight rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[70vh]">
+        <div id="chat-container" class="bg-panel border border-borderlight rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[70vh]">
             <!-- Header -->
             <div class="bg-[#075E54] p-4 flex items-center gap-3">
                 <div class="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center text-xl">👤</div>
@@ -63,7 +53,7 @@
         <div id="feedback-box" class="hidden mt-6 p-6 bg-panel border border-borderlight rounded-xl text-center">
             <h2 class="text-2xl font-bold mb-4" id="feedback-title"></h2>
             <p class="text-gray-300 mb-6" id="feedback-text"></p>
-            <a href="/dashboard" class="bg-white text-black px-6 py-3 rounded-lg font-bold hover:bg-gray-200 transition">Return to Dashboard</a>
+            <a href="/dashboard" class="bg-white text-black px-6 py-3 rounded-lg font-bold hover:bg-gray-200 transition inline-block">Return to Dashboard</a>
         </div>
 
     </main>
@@ -161,7 +151,8 @@
             const title = document.getElementById('feedback-title');
             const text = document.getElementById('feedback-text');
             
-            document.querySelector('.flex.flex-col.h-\\[70vh\\]').style.display = 'none';
+            // Hide the chat container cleanly using its ID
+            document.getElementById('chat-container').style.display = 'none';
             feedbackBox.classList.remove('hidden');
 
             if (isSuccess) {
@@ -186,7 +177,8 @@
             const title = document.getElementById('feedback-title');
             const text = document.getElementById('feedback-text');
             
-            document.querySelector('.flex.flex-col.h-\\[70vh\\]').style.display = 'none';
+            // Hide the chat container cleanly using its ID
+            document.getElementById('chat-container').style.display = 'none';
             feedbackBox.classList.remove('hidden');
 
             title.textContent = "❌ You Fell for the Trap!";

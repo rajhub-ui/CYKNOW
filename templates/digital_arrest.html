@@ -3,9 +3,27 @@
 <head>
     <meta charset="utf-8">
     <title>CyberFit — Digital Arrest Simulation</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    
+    <!-- Tailwind CSS & Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { 
+            theme: { 
+                extend: { 
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }, 
+                    colors: { darkbg: '#050505', panel: '#0a0a0a', borderlight: 'rgba(255,255,255,0.1)' } 
+                } 
+            } 
+        }
+    </script>
+
     <style>
         * { box-sizing: border-box; }
-        body { font-family: system-ui, -apple-system, sans-serif; background: #1a1a1a; color: #eee; margin: 0; padding: 2rem 1rem; display: flex; justify-content: center; min-height: 100vh; }
+        /* Padding to clear the fixed navbar */
+        body { font-family: system-ui, -apple-system, sans-serif; background: #1a1a1a; color: #eee; margin: 0; padding: 6rem 1rem 2rem; display: flex; justify-content: center; min-height: 100vh; }
+        
         .phone { background: #000; width: 100%; max-width: 450px; border-radius: 30px; border: 8px solid #333; box-shadow: 0 10px 40px rgba(0,0,0,0.8); overflow: hidden; display: flex; flex-direction: column; min-height: 600px; }
         
         .call-header { background: #1a237e; padding: 1.5rem; text-align: center; border-bottom: 1px solid #333; }
@@ -33,18 +51,21 @@
     </style>
 </head>
 <body>
-        <!-- UNIVERSAL ESCAPE NAVBAR -->
+
+    <!-- UNIVERSAL ESCAPE NAVBAR -->
     <nav class="fixed w-full top-0 z-[100] bg-darkbg/90 backdrop-blur-md border-b border-borderlight">
         <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
-            <a href="/" class="flex items-center gap-3 text-decoration-none">
+            <a href="/" class="flex items-center gap-3 decoration-transparent">
                 <img src="{{ url_for('static', filename='images/logo.png') }}" class="h-8 w-8 rounded-full object-cover">
                 <span class="text-lg font-bold tracking-widest uppercase text-white">CyberFit</span>
             </a>
             <div class="flex items-center gap-4">
-                <a href="/dashboard" class="text-xs font-semibold tracking-widest uppercase bg-white/10 text-white px-4 py-2 rounded-md hover:bg-white/20 transition border border-white/10">← Exit to Dashboard</a>
+                <a href="/dashboard" class="text-xs font-semibold tracking-widest uppercase bg-white/10 text-white px-4 py-2 rounded-md hover:bg-white/20 transition border border-white/10 decoration-transparent">← Exit to Dashboard</a>
             </div>
         </div>
     </nav>
+
+    <!-- SIMULATION APP -->
     <div class="phone" id="app">
         <div style="padding: 3rem; text-align: center; color: #888;">Connecting to secure line...</div>
     </div>
@@ -144,8 +165,8 @@
                         </ol>
                     </div>
                     <div style="text-align:center; margin-top:1.5rem;">
-                        <p style="color:#aaa;">Score: <strong>${finalScore}/100</strong></p>
-                        <a href="/" style="color:#64b5f6;">Back to Dashboard</a>
+                        <p style="color:#aaa; margin-bottom: 1rem;">Score: <strong>${finalScore}/100</strong></p>
+                        <a href="/dashboard" style="display: inline-block; background: white; color: black; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: bold; text-decoration: none;">Back to Dashboard</a>
                     </div>
                 </div>
             `;

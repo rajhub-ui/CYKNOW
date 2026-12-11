@@ -4,200 +4,50 @@
     <meta charset="utf-8">
     <title>CyberFit — Phishing Simulation</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    
+    <!-- Tailwind CSS & Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { darkbg: '#050505', panel: '#0a0a0a', borderlight: 'rgba(255,255,255,0.1)' } } } }
     </script>
+
+    <!-- Custom CSS for the Phishing Game -->
+    <style>
+        .email-card { background: white; color: #333; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.2); margin-bottom: 1.5rem; }
+        .email-header { background: #f8fafc; padding: 1.25rem 1.5rem; border-bottom: 1px solid #e2e8f0; }
+        .email-row { display: flex; margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .email-row:last-child { margin-bottom: 0; }
+        .email-label { color: #64748b; width: 60px; flex-shrink: 0; font-weight: 500; }
+        .email-value { color: #111; flex: 1; word-break: break-all; }
+        .email-value.from { font-weight: 600; }
+        .email-subject { font-size: 1.1rem; font-weight: 600; padding: 1rem 1.5rem; background: white; border-bottom: 1px solid #e2e8f0; }
+        .email-body { padding: 1.5rem; font-family: 'Courier New', monospace; font-size: 0.95rem; line-height: 1.6; white-space: pre-wrap; color: #333; min-height: 200px; }
+
+        .actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+        .actions button { flex: 1; padding: 1rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: transform 0.1s, opacity 0.2s; color: white; }
+        .actions button:hover { transform: translateY(-2px); opacity: 0.9; }
+        .btn-safe { background: #10b981; }
+        .btn-suspicious { background: #f59e0b; }
+        .btn-scam { background: #ef4444; }
+
+        .result-card { background: #0a0a0a; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 1.5rem; margin-bottom: 1rem; }
+        .result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .verdict { padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .verdict.correct { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .verdict.wrong { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .flag-list { margin: 0.75rem 0; padding-left: 1.25rem; color: #d1d5db; font-size: 0.9rem; }
+        .explanation { background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 6px; font-size: 0.9rem; color: #d1d5db; margin-top: 0.75rem; line-height: 1.5; }
+        .final-score { background: linear-gradient(135deg, #1e3a8a, #0a0a0a); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 2rem; border-radius: 12px; text-align: center; margin-bottom: 2rem; }
+        .final-score .num { font-size: 3.5rem; font-weight: 700; line-height: 1; }
+        .retry-btn { display: inline-block; padding: 0.75rem 2rem; background: white; color: black; text-decoration: none; border-radius: 8px; font-weight: 600; margin-top: 1rem; transition: background 0.2s; }
+        .retry-btn:hover { background: #e5e7eb; }
+    </style>
 </head>
 <body class="bg-darkbg text-white font-sans antialiased min-h-screen flex flex-col">
-        <!-- UNIVERSAL ESCAPE NAVBAR -->
+
+    <!-- UNIVERSAL ESCAPE NAVBAR -->
     <nav class="fixed w-full top-0 z-[100] bg-darkbg/90 backdrop-blur-md border-b border-borderlight">
         <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
             <a href="/" class="flex items-center gap-3 text-decoration-none">
-                <img src="{{ url_for('static', filename='images/logo.png') }}" class="h-8 w-8 rounded-full object-cover">
-                <span class="text-lg font-bold tracking-widest uppercase text-white">CyberFit</span>
-            </a>
-            <div class="flex items-center gap-4">
-                <a href="/dashboard" class="text-xs font-semibold tracking-widest uppercase bg-white/10 text-white px-4 py-2 rounded-md hover:bg-white/20 transition border border-white/10">← Exit to Dashboard</a>
-            </div>
-        </div>
-    </nav>
-
-    <!-- UNIVERSAL NAVBAR -->
-    <nav class="fixed w-full top-0 z-50 bg-darkbg/90 backdrop-blur-md border-b border-borderlight">
-        <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
-            <a href="/" class="flex items-center gap-3">
-                <img src="{{ url_for('static', filename='images/logo.png') }}" class="h-8 w-8 rounded-full object-cover">
-                <span class="text-lg font-bold tracking-widest uppercase">CyberFit</span>
-            </a>
-            <div class="flex items-center gap-6">
-                <a href="/dashboard" class="text-xs font-semibold tracking-widest uppercase bg-white text-black px-4 py-2 rounded-md hover:bg-gray-200 transition">← Dashboard</a>
-            </div>
-        </div>
-    </nav>
-
-    <main class="flex-grow pt-24 px-6 max-w-4xl mx-auto w-full pb-12">
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold mb-2">Phishing Simulation</h1>
-            <p class="text-gray-400">Can you spot the fake emails? Analyze the sender and content carefully.</p>
-        </div>
-
-        <div id="app" class="bg-panel border border-borderlight rounded-xl p-8">
-            <!-- The JavaScript will inject the game here -->
-        </div>
-    </main>
-
-    <script>
-        const TOKEN_KEY = 'cyberfit_token';
-        const token = localStorage.getItem(TOKEN_KEY);
-
-        let questions = [];
-        let currentIndex = 0;
-        let answers = [];
-
-        const app = document.getElementById('app');
-        const progressText = document.getElementById('progress-text');
-        const progressBarContainer = document.getElementById('progress-bar-container');
-        const progressFill = document.getElementById('progress-fill');
-
-        function escapeHtml(s) {
-            return String(s).replace(/[&<>"']/g, c => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[c]));
-        }
-
-        async function init() {
-            if (!token) {
-                app.innerHTML = '<div class="error">Not logged in. Please open <a href="/test">/test</a> and register/login first.</div>';
-                progressText.textContent = '';
-                return;
-            }
-            try {
-                const res = await fetch('/api/phishing/questions', {
-                    headers: { 'Authorization': 'Bearer ' + token }
-                });
-                const data = await res.json();
-                if (!res.ok) {
-                    app.innerHTML = '<div class="error">' + escapeHtml(data.error || 'Failed to load') + '</div>';
-                    return;
-                }
-                questions = data.questions;
-                progressBarContainer.style.display = 'block';
-                renderQuestion();
-            } catch (err) {
-                app.innerHTML = '<div class="error">Network error: ' + escapeHtml(err.message) + '</div>';
-            }
-        }
-
-        function renderQuestion() {
-            const q = questions[currentIndex];
-            progressText.textContent = 'Question ' + (currentIndex + 1) + ' of ' + questions.length;
-            progressFill.style.width = ((currentIndex) / questions.length * 100) + '%';
-
-            app.innerHTML = `
-                <div class="email-card">
-                    <div class="email-header">
-                        <div class="email-row">
-                            <div class="email-label">From:</div>
-                            <div class="email-value from">${escapeHtml(q.sender_name)} &lt;${escapeHtml(q.sender_email)}&gt;</div>
-                        </div>
-                        <div class="email-row">
-                            <div class="email-label">To:</div>
-                            <div class="email-value">you@example.com</div>
-                        </div>
-                    </div>
-                    <div class="email-subject">${escapeHtml(q.subject)}</div>
-                    <div class="email-body">${escapeHtml(q.body)}</div>
-                </div>
-                <div class="actions">
-                    <button class="btn-safe" onclick="choose('safe')">✓ Safe</button>
-                    <button class="btn-suspicious" onclick="choose('suspicious')">⚠ Suspicious</button>
-                    <button class="btn-scam" onclick="choose('scam')">✗ Scam</button>
-                </div>
-            `;
-        }
-
-        function choose(choice) {
-            answers.push({ id: questions[currentIndex].id, choice });
-            currentIndex++;
-            if (currentIndex < questions.length) {
-                renderQuestion();
-            } else {
-                submit();
-            }
-        }
-
-        async function submit() {
-            progressFill.style.width = '100%';
-            progressText.textContent = 'Submitting...';
-            app.innerHTML = '<div class="loading">Evaluating your answers...</div>';
-
-            try {
-                const res = await fetch('/api/phishing/submit', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + token
-                    },
-                    body: JSON.stringify({ answers })
-                });
-                const data = await res.json();
-                if (!res.ok) {
-                    app.innerHTML = '<div class="error">' + escapeHtml(data.error || 'Submit failed') + '</div>';
-                    return;
-                }
-                renderResults(data);
-            } catch (err) {
-                app.innerHTML = '<div class="error">Network error: ' + escapeHtml(err.message) + '</div>';
-            }
-        }
-
-        function renderResults(data) {
-            progressText.textContent = 'Complete';
-
-            const msg = data.score >= 80 ? '🌟 Excellent! You can spot phishing like a pro.'
-                       : data.score >= 50 ? '👍 Good effort. Review the red flags below.'
-                       : '📚 Time to study the red flags carefully.';
-
-            let html = `
-                <div class="final-score">
-                    <div class="num">${data.score}%</div>
-                    <div class="label">${data.correct_count} of ${data.total} correct</div>
-                    <div class="msg">${escapeHtml(msg)}</div>
-                </div>
-            `;
-
-            data.results.forEach((r, i) => {
-                const q = questions.find(x => x.id === r.id);
-                const verdictClass = r.is_correct ? 'correct' : 'wrong';
-                const verdictText = r.is_correct ? '✓ Correct' : '✗ Incorrect';
-                const flagsHtml = r.red_flags.length
-                    ? '<strong>Red flags:</strong><ul class="flag-list">' +
-                      r.red_flags.map(f => '<li>' + escapeHtml(f) + '</li>').join('') +
-                      '</ul>'
-                    : '<em>No red flags — this was a legitimate email.</em>';
-
-                html += `
-                    <div class="result-card">
-                        <div class="result-header">
-                            <h3>${i + 1}. ${escapeHtml(q.subject)}</h3>
-                            <span class="verdict ${verdictClass}">${verdictText}</span>
-                        </div>
-                        <div><strong>Your answer:</strong> ${escapeHtml(r.user_choice)} &nbsp;·&nbsp; <strong>Correct:</strong> ${escapeHtml(r.correct_answer)}</div>
-                        <div style="margin-top: 0.75rem;">${flagsHtml}</div>
-                        <div class="explanation">${escapeHtml(r.explanation)}</div>
-                    </div>
-                `;
-            });
-
-            html += '<div style="text-align:center;"><a href="/phishing" class="retry-btn">🔄 Try Again</a></div>';
-
-            app.innerHTML = html;
-            window.scrollTo(0, 0);
-        }
-
-        init();
-    </script>
-</body>
-</html>
+                <img src="{{ url_for('static', filename
