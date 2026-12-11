@@ -1,48 +1,28 @@
-# 🛡️ CyberFit (CYKNOW) - Citizen Cyber Resilience Platform
+![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)
+![Flask](https://img.shields.io/badge/Framework-Flask-black)
+![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-blue)
+![TailwindCSS](https://img.shields.io/badge/Styling-Tailwind_CSS-38B2AC)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-CyberFit is an interactive, full-stack educational platform designed to protect Indian citizens from modern digital threats such as Phishing, Digital Arrest Scams, and Malicious Applications. 
+## 🚨 The Problem
+India is witnessing a massive surge in cyber fraud, with citizens losing thousands of crores to "Digital Arrest" scams, phishing links, and malicious APKs. 
+Existing solutions are mostly static government portals or expensive corporate tools. There is a critical gap for an **interactive, real-time, and accessible intervention tool** that not only educates citizens but also helps them verify a threat *at the exact moment* they are being targeted.
 
-Unlike traditional awareness programs that rely on reading static text, CyberFit uses **gamified simulations, adaptive learning paths, and accessible design** to ensure users actually retain what they learn.
+## 📸 Platform Preview
 
-## ✨ Key Features
+| Landing Page | Command Center Dashboard |
+| :---: | :---: |
+| <img src="screenshots/home.png" width="400" alt="Home"> | <img src="screenshots/dashboard.png" width="400" alt="Dashboard"> |
 
-- **📊 Adaptive Learning Paths**: A baseline survey assesses the user's knowledge and dynamically assigns them a *Beginner*, *Intermediate*, or *Advanced* learning path.
-- **🃏 Swipeable Learning Cards**: Bite-sized, gamified learning modules with built-in **Text-to-Speech (TTS)** for accessibility.
-- **🎣 Interactive Simulations**: 
-  - *Phishing Inbox*: Spot the fake emails vs. real ones.
-  - *Digital Arrest*: Navigate a high-pressure fake police video call.
-  - *Malicious Apps*: Audit dangerous app permissions.
-- **🇮🇳 Bilingual Support**: Full UI and learning content localization for **English and Hindi**.
-- **📞 Emergency Directory**: One-tap dialing (`tel:` links) to official national helplines (1930, 1909, 112, etc.).
-- **📝 1930 Report Generator**: Generates a pre-filled mock complaint for the National Cyber Crime portal.
-- **👑 Admin Dashboard**: A secure analytics panel to track total users, total quizzes taken, and average scores per module.
+| AI Scam Triage | Interactive Simulations |
+| :---: | :---: |
+| <img src="screenshots/triage.png" width="400" alt="Triage"> | <img src="screenshots/simulation.png" width="400" alt="Simulation"> |
 
-## 🛠️ Tech Stack
+## 🏗️ System Architecture
+1. **Frontend**: Responsive UI built with Tailwind CSS and Vanilla JS.
+2. **API Layer**: Flask routes handle authentication (JWT/Google OAuth) and rate-limiting.
+3. **Core Engine**: A Hybrid Heuristic + Hugging Face AI model analyzes text for the 4 psychological pillars of a scam (Authority, Urgency, Isolation, Extraction).
+4. **Database**: A cloud-hosted PostgreSQL database stores user progress, simulation scores, and anonymous analytics.
 
-- **Backend**: Python (Flask), SQLite (Self-healing schema)
-- **Frontend**: HTML5, Vanilla JavaScript, CSS3
-- **Libraries**: Chart.js (Analytics), Web Speech API (Audio), PyJWT & bcrypt (Authentication)
-- **Architecture**: RESTful API with Session & JWT hybrid authentication
-
-## 💻 How to Run Locally
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/rajhub-ui/CYKNOW.git
-   cd CYKNOW
-2. **Create and activate a virtual environment**
-   ```bash
-   python -m venv venv
-   # On Windows:
-   venv\Scripts\activate
-   # On Mac/Linux:
-   source venv/bin/activate
-3. **Install Dependencies**
-   ```bash
-   pip install -r requirements.txt
-4.**Run the application**
-    ```bash
-    python app.py
-    
-5. **Go to your browser**
-    **Go to:**(http://localhost:3000)
+## 📄 License
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
