@@ -22,6 +22,12 @@
                 <span class="text-lg font-bold tracking-widest uppercase text-white">CyberFit</span>
             </a>
             <div class="flex items-center gap-4">
+                <!-- Language Toggle -->
+                <div class="hidden sm:flex items-center gap-1 text-xs font-bold border border-borderlight rounded-full px-3 py-1 bg-white/5">
+                    <a href="/set_language/en" class="{% if current_lang == 'en' %}text-white{% else %}text-gray-500 hover:text-white{% endif %}">EN</a>
+                    <span class="text-gray-700">/</span>
+                    <a href="/set_language/hi" class="{% if current_lang == 'hi' %}text-white{% else %}text-gray-500 hover:text-white{% endif %}">HI</a>
+                </div>
                 <a href="/dashboard" class="text-xs font-semibold tracking-widest uppercase bg-white/10 text-white px-4 py-2 rounded-md hover:bg-white/20 transition border border-white/10">← Exit to Dashboard</a>
             </div>
         </div>

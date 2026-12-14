@@ -15,9 +15,34 @@
         .option input { margin-right: 0.5rem; margin-top: 0.3rem; }
         .btn { background: #1a237e; color: white; border: none; padding: 1rem; width: 100%; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 1rem; }
         .btn:hover { background: #0d1657; }
+
+        .nav-header { position: fixed; top: 0; left: 0; width: 100%; height: 64px; background: #fff; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; z-index: 9999; box-sizing: border-box; }
+        .nav-header a { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+        .nav-header .logo { height: 35px; width: 35px; border-radius: 50%; object-fit: cover; }
+        .nav-header .brand-name { font-weight: 800; color: #111; font-size: 1.2rem; }
+        .nav-header .nav-actions { display: flex; align-items: center; gap: 1rem; }
+        .nav-header .language-toggle { display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 800; }
+        .nav-header .language-toggle a { color: #64748b; }
+        .nav-header .language-toggle a.active { color: #111; }
+        body { padding-top: 6rem; }
     </style>
 </head>
 <body>
+    <div class="nav-header">
+        <a href="/" title="Go to Homepage">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo">
+            <span class="brand-name">CyberFit</span>
+        </a>
+        <div class="nav-actions">
+            <div class="language-toggle">
+                <a href="/set_language/en" class="{% if current_lang == 'en' %}active{% endif %}">EN</a>
+                <span>/</span>
+                <a href="/set_language/hi" class="{% if current_lang == 'hi' %}active{% endif %}">HI</a>
+            </div>
+            <a href="/dashboard">{{ t.exit_dash }}</a>
+        </div>
+    </div>
+
     <div class="container">
         <div class="card">
             <h1>👋 {{ t.survey_title }}</h1>

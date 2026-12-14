@@ -28,6 +28,11 @@
         .nav-header .brand-name { font-weight: 800; color: #111; font-size: 1.2rem; letter-spacing: -0.5px; }
         .nav-header .back-btn { color: #475569; font-weight: 600; font-size: 0.9rem; background: #f1f5f9; padding: 0.5rem 1rem; border-radius: 8px; transition: background 0.2s; }
         .nav-header .back-btn:hover { background: #e2e8f0; }
+        .nav-header .nav-actions { display: flex; align-items: center; gap: 1rem; }
+        .nav-header .language-toggle { display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 800; }
+        .nav-header .language-toggle a { color: #64748b; }
+        .nav-header .language-toggle a.active { color: #111; }
+        .nav-header .language-toggle .divider { color: #cbd5e1; }
     </style>
 </head>
 <body>
@@ -37,7 +42,14 @@
             <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo">
             <span class="brand-name">CyberFit</span>
         </a>
-        <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+        <div class="nav-actions">
+            <div class="language-toggle">
+                <a href="/set_language/en" class="{% if current_lang == 'en' %}active{% endif %}">EN</a>
+                <span class="divider">/</span>
+                <a href="/set_language/hi" class="{% if current_lang == 'hi' %}active{% endif %}">HI</a>
+            </div>
+            <a href="/dashboard" class="back-btn">{{ t.exit_dash }}</a>
+        </div>
     </div>
 
     <div class="main-content">
