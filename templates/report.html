@@ -53,11 +53,11 @@
     </div>
 
     <div class="main-content">
-        <h1>📝 Report a Cyber Crime</h1>
-        <p class="subtitle">Generate a pre-filled complaint template to copy-paste into the official 1930 / cybercrime.gov.in portal.</p>
+        <h1>{{ t.report_title }}</h1>
+        <p class="subtitle">{{ t.report_desc }}</p>
 
         <div class="card">
-            <label>Type of Scam</label>
+            <label>{{ t.report_type }}</label>
             <select id="scam-type">
                 <option value="Digital Arrest Scam">Digital Arrest Scam</option>
                 <option value="Phishing / Fake Link">Phishing / Fake Link</option>
@@ -65,10 +65,10 @@
                 <option value="UPI / OTP Fraud">UPI / OTP Fraud</option>
             </select>
 
-            <label>Describe what happened</label>
+            <label>{{ t.report_desc_label }}</label>
             <textarea id="scam-desc" placeholder="Briefly describe the incident (e.g., 'Received a WhatsApp call from a fake CBI officer demanding money...')"></textarea>
             
-            <button class="btn-primary" onclick="generateReport()">Generate Official Template</button>
+            <button class="btn-primary" onclick="generateReport()">{{ t.report_btn }}</button>
             <pre class="report-output" id="report-output"></pre>
         </div>
     </div>

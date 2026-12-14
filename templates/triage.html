@@ -46,26 +46,26 @@
     <main class="flex-grow pt-24 px-6 max-w-3xl mx-auto w-full pb-12">
         
         <div class="mb-8 text-center md:text-left">
-            <h1 class="text-3xl font-bold mb-2 text-red-500">🚨 Scam Triage</h1>
-            <p class="text-gray-400 leading-relaxed">Are you on a suspicious call or received a strange message? Paste the text here. Our AI engine will analyze the psychological tactics being used against you.</p>
+            <h1 class="text-3xl font-bold mb-2 text-red-500">{{ t.triage_title }}</h1>
+            <p class="text-gray-400 leading-relaxed">{{ t.triage_desc }}</p>
         </div>
 
         <div class="bg-panel border border-borderlight rounded-2xl p-6 md:p-8 shadow-lg">
-            <textarea id="scam-text" class="w-full h-40 bg-darkbg border border-borderlight rounded-xl p-4 text-white focus:outline-none focus:border-red-500 transition resize-none mb-4" placeholder="Paste the SMS/WhatsApp message, or type what the caller is saying (e.g., 'I am from CBI, you have 2 hours to pay a clearance fee')..."></textarea>
+            <textarea id="scam-text" class="w-full h-40 bg-darkbg border border-borderlight rounded-xl p-4 text-white focus:outline-none focus:border-red-500 transition resize-none mb-4" placeholder="{{ t.triage_placeholder }}"></textarea>
             
-            <button class="analyze-btn w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-lg transition shadow-md" onclick="analyze()">Analyze for Scam Tactics</button>
+            <button class="analyze-btn w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-lg transition shadow-md" onclick="analyze()">{{ t.triage_btn }}</button>
 
             <!-- Result Area -->
             <div id="result-area" class="hidden mt-8 p-6 bg-darkbg border border-borderlight rounded-xl" style="border-left: 6px solid transparent;">
                 <div class="risk-meter text-2xl font-bold mb-2" id="risk-level"></div>
                 <div class="explanation text-gray-300 leading-relaxed mb-4" id="explanation"></div>
                 
-                <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Detected Tactics:</div>
+                <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">{{ t.triage_tactics }}</div>
                 <div class="flags flex flex-wrap gap-2 mb-6" id="flags"></div>
 
                 <div class="action-btns flex flex-col sm:flex-row gap-3">
-                    <a href="tel:1930" class="flex-1 text-center bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-lg transition">📞 Call 1930</a>
-                    <a href="/contacts" class="flex-1 text-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg transition">📋 View Contacts</a>
+                    <a href="tel:1930" class="flex-1 text-center bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-lg transition">{{ t.triage_call }}</a>
+                    <a href="/contacts" class="flex-1 text-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg transition">{{ t.triage_contacts }}</a>
                 </div>
             </div>
         </div>
@@ -80,7 +80,7 @@
 
             const btn = document.querySelector('.analyze-btn');
             const originalText = btn.textContent;
-            btn.textContent = "Analyzing...";
+            btn.textContent = "{{ t.triage_analyzing }}";
             btn.disabled = true;
 
             try {
@@ -132,7 +132,7 @@
                     flagsDiv.innerHTML += `<span class="bg-white/10 text-gray-300 px-3 py-1 rounded-md text-xs font-bold border border-white/5">${flag}</span>`;
                 });
             } else {
-                flagsDiv.innerHTML = `<span class="bg-white/5 text-gray-500 px-3 py-1 rounded-md text-xs font-bold border border-white/5">None detected</span>`;
+                flagsDiv.innerHTML = `<span class="bg-white/5 text-gray-500 px-3 py-1 rounded-md text-xs font-bold border border-white/5">{{ t.triage_none }}</span>`;
             }
         }
     </script>
