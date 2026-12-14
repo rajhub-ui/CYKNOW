@@ -368,9 +368,12 @@ def learn_module(module_key):
         cur = conn.cursor()
         cur.execute('SELECT difficulty_level FROM users WHERE id = %s', (user_id,))
         user = cur.fetchone()
-        level = user['difficulty_level'] if user and user['difficulty_level'] != 'unassessed' else 'beginner'
+        level = user['difficulty_level'] if user else 'unassessed'
     finally:
         conn.close()
+
+    if level == 'unassessed':
+        return redirect('/survey')
 
     lang = session.get('lang', 'en')
     
