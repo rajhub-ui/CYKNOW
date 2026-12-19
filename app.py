@@ -26,6 +26,10 @@ from malicious_app_content import APP_QUESTIONS
 from learning_content import LEARNING_MODULES
 from translations import TRANSLATIONS
 from werkzeug.middleware.proxy_fix import ProxyFix
+import requests # Make sure this is imported at the top of app.py
+import hmac
+from threat_fetcher import fetch_and_generate_modules
+
 app = Flask(__name__)
 
 limiter = Limiter(
@@ -63,8 +67,6 @@ app.register_blueprint(google_bp, url_prefix="/login")
 # ============ EMAIL OTP SENDER ============
 SENDER_EMAIL = os.getenv("SENDER_EMAIL")
 SENDER_PASSWORD = os.getenv("SENDER_PASSWORD")
-
-import requests # Make sure this is imported at the top of app.py
 
 def send_email_otp(receiver_email, otp):
     api_key = os.getenv("RESEND_API_KEY")
@@ -334,15 +336,44 @@ def survey_submit():
 @app.route('/learning')
 def learning_page():
     user_id = session.get('user_id')
-    if not user_id: 
+    if not user_id:
         return redirect('/test')
 
     conn = get_db()
+    live_modules = []
     try:
         cur = conn.cursor()
         cur.execute('SELECT difficulty_level FROM users WHERE id = %s', (user_id,))
         user = cur.fetchone()
         level = user['difficulty_level'] if user else 'unassessed'
+
+        if level != 'unassessed':
+            lang = session.get('lang', 'en')
+            cur.execute("""
+                SELECT id, title_en, title_hi, intro_en, intro_hi,
+                       points_en, points_hi, difficulty, published_at
+                FROM dynamic_modules
+                WHERE is_active = TRUE AND expires_at > CURRENT_TIMESTAMP
+                ORDER BY published_at DESC
+                LIMIT 10
+            """)
+            for row in cur.fetchall():
+                points = row[f'points_{lang}'] or row['points_en']
+                if isinstance(points, str):
+                    try:
+                        points = json.loads(points)
+                    except Exception:
+                        points = []
+                live_modules.append({
+                    'id': row['id'],
+                    'title': row[f'title_{lang}'] or row['title_en'],
+                    'intro': row[f'intro_{lang}'] or row['intro_en'],
+                    'points': points,
+                    'difficulty': row['difficulty']
+                })
+    except Exception as exc:
+        print(f"Learning page live-module load failed: {exc}")
+        level = 'unassessed'
     finally:
         conn.close()
 
@@ -355,38 +386,56 @@ def learning_page():
     for module_key, tiers in LEARNING_MODULES.items():
         tailored_modules[module_key] = tiers.get(level, tiers['beginner'])[lang]
 
-    return render_template('learning.html', modules=tailored_modules, user_level=level)
+    return render_template(
+        'learning.html',
+        modules=tailored_modules,
+        live_modules=live_modules,
+        user_level=level
+    )
 
-@app.route('/learn/<module_key>')
-def learn_module(module_key):
+
+@app.route('/learn/live/<int:module_id>')
+def learn_live_module(module_id):
     user_id = session.get('user_id')
     if not user_id:
         return redirect('/test')
 
+    lang = session.get('lang', 'en')
     conn = get_db()
     try:
         cur = conn.cursor()
-        cur.execute('SELECT difficulty_level FROM users WHERE id = %s', (user_id,))
-        user = cur.fetchone()
-        level = user['difficulty_level'] if user else 'unassessed'
+        cur.execute("""
+            SELECT title_en, title_hi, intro_en, intro_hi, points_en, points_hi
+            FROM dynamic_modules
+            WHERE id = %s AND is_active = TRUE AND expires_at > CURRENT_TIMESTAMP
+        """, (module_id,))
+        row = cur.fetchone()
+        if not row:
+            return redirect('/learning')
+
+        points = row[f'points_{lang}'] or row['points_en']
+        if isinstance(points, str):
+            try:
+                points = json.loads(points)
+            except Exception:
+                points = []
+        module_data = {
+            'title': row[f'title_{lang}'] or row['title_en'],
+            'intro': row[f'intro_{lang}'] or row['intro_en'],
+            'points': points,
+            'image': ''
+        }
+        return render_template(
+            'learn_module.html',
+            module=module_data,
+            module_key=f'live_{module_id}',
+            user_level='live'
+        )
+    except Exception as exc:
+        print(f"Live learning module failed: {exc}")
+        return redirect('/learning')
     finally:
         conn.close()
-
-    if level == 'unassessed':
-        return redirect('/survey')
-
-    lang = session.get('lang', 'en')
-    
-    if module_key not in LEARNING_MODULES:
-        return redirect('/learning')
-
-    module_data = LEARNING_MODULES[module_key].get(level, LEARNING_MODULES[module_key]['beginner'])[lang]
-
-    return render_template('learn_module.html', module=module_data, module_key=module_key, user_level=level)
-
-
-# ============ API ENDPOINTS FOR MODULES ============
-
 @app.route('/api/phishing/questions')
 @token_required
 def phishing_questions():
@@ -717,5 +766,89 @@ def reset_password():
         return jsonify({'message': 'Password reset successfully!'})
     finally:
         conn.close()
+
+@app.route('/api/cron/refresh-threats', methods=['POST'])
+def refresh_threats():
+    expected = os.getenv('CRON_SECRET')
+    supplied = request.headers.get('X-Cron-Secret')
+    auth_header = request.headers.get('Authorization', '')
+    if not supplied and auth_header.startswith('Bearer '):
+        supplied = auth_header[7:].strip()
+
+    if not expected or not supplied or not hmac.compare_digest(str(supplied), str(expected)):
+        return jsonify({'error': 'Unauthorized'}), 401
+
+    try:
+        result = fetch_and_generate_modules()
+        return jsonify(result)
+    except Exception as exc:
+        print(f"Cron refresh failed: {exc}")
+        return jsonify({'status': 'ok', 'inserted': 0, 'error': 'Refresh unavailable'}), 200
+
+
+@app.route('/api/live-modules')
+def live_modules_api():
+    lang = session.get('lang', 'en')
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT id, title_en, title_hi, intro_en, intro_hi,
+                   points_en, points_hi, difficulty, published_at, expires_at
+            FROM dynamic_modules
+            WHERE is_active = TRUE
+              AND expires_at > CURRENT_TIMESTAMP
+            ORDER BY published_at DESC
+            LIMIT 10
+        """)
+        rows = cur.fetchall()
+        modules = []
+        for row in rows:
+            points = row[f'points_{lang}'] if row[f'points_{lang}'] else row['points_en']
+            if isinstance(points, str):
+                try:
+                    points = json.loads(points)
+                except Exception:
+                    points = []
+            modules.append({
+                'id': row['id'],
+                'title': row[f'title_{lang}'] or row['title_en'],
+                'intro': row[f'intro_{lang}'] or row['intro_en'],
+                'points': points,
+                'difficulty': row['difficulty'],
+                'published_at': row['published_at'].isoformat() if row['published_at'] else None,
+                'expires_at': row['expires_at'].isoformat() if row['expires_at'] else None,
+            })
+        return jsonify({'modules': modules})
+    except Exception as exc:
+        print(f"Live modules API failed: {exc}")
+        return jsonify({'modules': []})
+    finally:
+        conn.close()
+@app.route('/learn/<module_key>')
+def learn_module(module_key):
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect('/test')
+
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute('SELECT difficulty_level FROM users WHERE id = %s', (user_id,))
+        user = cur.fetchone()
+        level = user['difficulty_level'] if user else 'unassessed'
+    finally:
+        conn.close()
+
+    if level == 'unassessed':
+        return redirect('/survey')
+
+    lang = session.get('lang', 'en')
+    if module_key not in LEARNING_MODULES:
+        return redirect('/learning')
+
+    module_data = LEARNING_MODULES[module_key].get(level, LEARNING_MODULES[module_key]['beginner'])[lang]
+    return render_template('learn_module.html', module=module_data, module_key=module_key, user_level=level)
+
 if __name__ == '__main__':
     app.run(debug=True, port=3000)

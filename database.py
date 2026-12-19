@@ -67,6 +67,31 @@ def init_db():
                 description TEXT,
                 reported_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+
+            CREATE TABLE IF NOT EXISTS dynamic_modules (
+                id SERIAL PRIMARY KEY,
+                source_url TEXT,
+                source_url_hash TEXT UNIQUE NOT NULL,
+                title_en TEXT NOT NULL,
+                title_hi TEXT NOT NULL,
+                intro_en TEXT NOT NULL,
+                intro_hi TEXT NOT NULL,
+                points_en JSONB NOT NULL,
+                points_hi JSONB NOT NULL,
+                difficulty TEXT DEFAULT 'beginner',
+                published_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                expires_at TIMESTAMP NOT NULL,
+                is_active BOOLEAN DEFAULT TRUE
+            );
+
+            CREATE TABLE IF NOT EXISTS triage_telemetry (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER REFERENCES users(id),
+                event_type TEXT NOT NULL,
+                payload JSONB,
+                language TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
         ''')
         
         # --- SELF-HEALING MIGRATIONS ---

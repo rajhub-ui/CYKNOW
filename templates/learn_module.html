@@ -122,7 +122,9 @@
             <div class="nav-btns">
                 <button class="btn btn-prev" id="prev-btn" onclick="prevPoint()" style="visibility: hidden;">Prev</button>
                 <button class="btn btn-next" id="next-btn" onclick="nextPoint()">Next</button>
+                {% if not module_key.startswith('live_') %}
                 <a href="/{{ module_key | replace('_', '-') }}" class="btn btn-test" id="test-btn">Take Test →</a>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -145,10 +147,10 @@
             prevBtn.style.visibility = currentIndex === -1 ? 'hidden' : 'visible';
             if (currentIndex === points.length - 1) {
                 nextBtn.style.display = 'none';
-                testBtn.style.display = 'inline-block';
+                if (testBtn) testBtn.style.display = 'inline-block';
             } else {
                 nextBtn.style.display = 'inline-block';
-                testBtn.style.display = 'none';
+                if (testBtn) testBtn.style.display = 'none';
             }
 
             // 3. Render Content with Animation

@@ -41,6 +41,30 @@
             </span>
         </div>
 
+        {% if live_modules %}
+        <section class="mb-10">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <p class="text-xs font-bold tracking-widest uppercase text-red-400 mb-1">Live Updates</p>
+                    <h2 class="text-2xl font-bold">Trending This Week</h2>
+                </div>
+                <span class="text-xs text-gray-400">Auto-refreshed</span>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {% for live in live_modules %}
+                <a href="/learn/live/{{ live.id }}" class="group bg-panel border border-red-900/40 p-6 rounded-xl hover:border-red-500/50 transition duration-300">
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="text-3xl">🔥</div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-red-400 bg-red-950/40 px-2 py-1 rounded-full">Live</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 group-hover:text-red-300 transition">{{ live.title }}</h3>
+                    <p class="text-sm text-gray-400 line-clamp-3">{{ live.intro }}</p>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
         <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Phishing -->
             <a href="/learn/phishing" class="group bg-panel border border-borderlight p-8 rounded-xl hover:border-white/30 transition duration-300 text-center flex flex-col items-center">
