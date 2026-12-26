@@ -189,11 +189,13 @@
                 
                 const data = await res.json();
                 
-                if (res.ok) {
+                if (res.ok && data.requires_verification === true) {
+                    window.location.href = `/verify-email?user_id=${encodeURIComponent(data.user_id)}`;
+                } else if (res.ok && data.token) {
                     localStorage.setItem('cyberfit_token', data.token);
                     window.location.href = '/dashboard';
                 } else {
-                    alert(data.error || "Authentication failed");
+                    alert(data.error || data.message || "Authentication failed");
                 }
             } catch (err) {
                 alert("Network error. Please try again.");

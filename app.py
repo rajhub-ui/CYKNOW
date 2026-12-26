@@ -144,6 +144,21 @@ def db_check():
 
 
 # ============ AUTH ROUTES ============
+def _otp_is_expired(otp_expiry):
+    if not otp_expiry:
+        return True
+    if isinstance(otp_expiry, str):
+        try:
+            otp_expiry = datetime.fromisoformat(otp_expiry.strip().replace('Z', '+00:00'))
+        except ValueError:
+            return True
+    if not isinstance(otp_expiry, datetime):
+        return True
+    if otp_expiry.tzinfo is not None:
+        return datetime.now(timezone.utc) > otp_expiry.astimezone(timezone.utc)
+    return datetime.now() > otp_expiry
+
+
 @app.route('/api/auth/register', methods=['POST'])
 def register():
     data = request.get_json(silent=True) or {}
@@ -161,25 +176,42 @@ def register():
     conn = get_db()
     try:
         cur = conn.cursor()
-        cur.execute('SELECT id FROM users WHERE email = %s', (email,))
+        cur.execute('SELECT id, is_verified FROM users WHERE email = %s', (email,))
         existing = cur.fetchone()
-        if existing:
-            return jsonify({'error': 'Email already registered'}), 409
 
-        password_hash = hash_password(password)
-        cur.execute(
-            'INSERT INTO users (name, email, password_hash) VALUES (%s, %s, %s) RETURNING id',
-            (name, email, password_hash)
-        )
-        conn.commit()
-        user_id = cur.fetchone()['id']
-        token = create_token(user_id, email)
-        session['user_id'] = user_id
+        otp = str(random.randint(100000, 999999))
+        expiry = datetime.now() + timedelta(minutes=10)
+
+        if existing:
+            if existing['is_verified'] == 1:
+                return jsonify({'error': 'Email already registered. Please log in.'}), 409
+
+            # Existing unverified account -> resend OTP and update name/password
+            password_hash = hash_password(password)
+            cur.execute(
+                'UPDATE users SET name = %s, password_hash = %s, otp_code = %s, otp_expiry = %s WHERE id = %s',
+                (name, password_hash, otp, expiry, existing['id'])
+            )
+            conn.commit()
+            user_id = existing['id']
+        else:
+            password_hash = hash_password(password)
+            cur.execute(
+                'INSERT INTO users (name, email, password_hash, is_verified, otp_code, otp_expiry) '
+                'VALUES (%s, %s, %s, 0, %s, %s) RETURNING id',
+                (name, email, password_hash, otp, expiry)
+            )
+            user_id = cur.fetchone()['id']
+            conn.commit()
+
+        # Send real OTP via Brevo
+        send_email_otp(email, otp)
 
         return jsonify({
-            'message': 'Registration successful',
-            'token': token,
-            'user': {'id': user_id, 'name': name, 'email': email}
+            'message': 'Registration successful. Please verify the OTP sent to your email.',
+            'requires_verification': True,
+            'user_id': user_id,
+            'email': email
         }), 201
     finally:
         conn.close()
@@ -198,7 +230,8 @@ def login():
     try:
         cur = conn.cursor()
         cur.execute(
-            'SELECT id, name, email, password_hash FROM users WHERE email = %s', (email,)
+            'SELECT id, name, email, password_hash, is_verified FROM users WHERE email = %s',
+            (email,)
         )
         user = cur.fetchone()
 
@@ -210,10 +243,27 @@ def login():
 
         if not verify_password(password, user['password_hash']):
             return jsonify({'error': 'Invalid password. Please try again.'}), 401
-            
+
+        # If email is not verified yet, generate + send OTP and require verification
+        if user['is_verified'] != 1:
+            otp = str(random.randint(100000, 999999))
+            expiry = datetime.now() + timedelta(minutes=10)
+            cur.execute(
+                'UPDATE users SET otp_code = %s, otp_expiry = %s WHERE id = %s',
+                (otp, expiry, user['id'])
+            )
+            conn.commit()
+            send_email_otp(email, otp)
+            return jsonify({
+                'message': 'Email not verified. A new OTP has been sent.',
+                'requires_verification': True,
+                'user_id': user['id'],
+                'email': email
+            }), 200
+
         token = create_token(user['id'], user['email'])
         session['user_id'] = user['id']
-        
+
         return jsonify({
             'message': 'Login successful',
             'token': token,
@@ -243,6 +293,84 @@ def me():
 @app.route('/test')
 def test_page():
     return render_template('auth_test.html')
+
+@app.route('/verify-email', methods=['GET', 'POST'])
+def verify_email():
+    user_id = request.values.get('user_id', type=int)
+    error = None
+    email = None
+
+    if not user_id:
+        return render_template('verify_email.html', user_id='', email=email,
+                               error='Verification session not found. Please sign up or log in again.'), 400
+
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            'SELECT id, email, is_verified, otp_code, otp_expiry FROM users WHERE id = %s',
+            (user_id,)
+        )
+        user = cur.fetchone()
+        if not user:
+            error = 'Account not found. Please sign up or log in again.'
+        else:
+            email = user['email']
+
+        if request.method == 'POST' and user:
+            if user['is_verified'] == 1:
+                return redirect('/test')
+
+            submitted_otp = request.form.get('otp_code', '').strip()
+            stored_otp = user['otp_code']
+            if (not stored_otp or not submitted_otp
+                    or not hmac.compare_digest(str(stored_otp), str(submitted_otp))):
+                error = 'Invalid OTP code. Please try again.'
+            elif _otp_is_expired(user['otp_expiry']):
+                error = 'OTP has expired. Please request a new one.'
+            else:
+                cur.execute(
+                    'UPDATE users SET is_verified = 1, otp_code = NULL, otp_expiry = NULL WHERE id = %s',
+                    (user_id,)
+                )
+                conn.commit()
+                session['user_id'] = user_id
+                token = create_token(user_id, user['email'])
+                return redirect(f'/dashboard?token={token}')
+    finally:
+        conn.close()
+
+    return render_template('verify_email.html', user_id=user_id, email=email, error=error)
+
+@app.route('/api/auth/resend-otp', methods=['POST'])
+def resend_otp():
+    data = request.get_json(silent=True) or {}
+    try:
+        user_id = int(data.get('user_id'))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'A valid user_id is required'}), 400
+
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute('SELECT id, email, is_verified FROM users WHERE id = %s', (user_id,))
+        user = cur.fetchone()
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+        if user['is_verified'] == 1:
+            return jsonify({'message': 'Email is already verified.'}), 200
+
+        otp = str(random.randint(100000, 999999))
+        expiry = datetime.now() + timedelta(minutes=10)
+        cur.execute(
+            'UPDATE users SET otp_code = %s, otp_expiry = %s WHERE id = %s',
+            (otp, expiry, user_id)
+        )
+        conn.commit()
+        send_email_otp(user['email'], otp)
+        return jsonify({'message': 'A new verification code has been sent.'}), 200
+    finally:
+        conn.close()
 
 @app.route('/phishing')
 def phishing_page():
@@ -747,20 +875,20 @@ def reset_password():
         cur.execute('SELECT id, otp_code, otp_expiry FROM users WHERE email = %s', (email,))
         user = cur.fetchone()
 
-        if not user or user['otp_code'] != otp:
+        if (not user or not user['otp_code'] or not otp
+                or not hmac.compare_digest(str(user['otp_code']), str(otp))):
             return jsonify({'error': 'Invalid OTP code.'}), 400
 
         # Check if OTP expired
-        otp_expiry = user['otp_expiry']
-        if isinstance(otp_expiry, str):
-            otp_expiry = datetime.strptime(otp_expiry, '%Y-%m-%d %H:%M:%S.%f')
-            
-        if datetime.now() > otp_expiry:
+        if _otp_is_expired(user['otp_expiry']):
             return jsonify({'error': 'OTP has expired. Please request a new one.'}), 400
 
         # Hash new password and update
         hashed_pw = hash_password(new_password)
-        cur.execute('UPDATE users SET password_hash = %s, otp_code = NULL WHERE id = %s', (hashed_pw, user['id']))
+        cur.execute(
+            'UPDATE users SET password_hash = %s, is_verified = 1, otp_code = NULL, otp_expiry = NULL WHERE id = %s',
+            (hashed_pw, user['id'])
+        )
         conn.commit()
 
         return jsonify({'message': 'Password reset successfully!'})
