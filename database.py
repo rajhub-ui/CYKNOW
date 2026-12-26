@@ -70,29 +70,87 @@ def init_db():
 
             CREATE TABLE IF NOT EXISTS dynamic_modules (
                 id SERIAL PRIMARY KEY,
-                source_url TEXT,
-                source_url_hash TEXT UNIQUE NOT NULL,
+                url_hash TEXT UNIQUE,
+                category TEXT,
                 title_en TEXT NOT NULL,
                 title_hi TEXT NOT NULL,
                 intro_en TEXT NOT NULL,
                 intro_hi TEXT NOT NULL,
-                points_en JSONB NOT NULL,
-                points_hi JSONB NOT NULL,
+                points_en TEXT NOT NULL,
+                points_hi TEXT NOT NULL,
+                source_url TEXT,
+                source_name TEXT,
                 difficulty TEXT DEFAULT 'beginner',
                 published_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                expires_at TIMESTAMP NOT NULL,
+                expires_at TIMESTAMP,
                 is_active BOOLEAN DEFAULT TRUE
             );
 
             CREATE TABLE IF NOT EXISTS triage_telemetry (
                 id SERIAL PRIMARY KEY,
-                user_id INTEGER REFERENCES users(id),
-                event_type TEXT NOT NULL,
-                payload JSONB,
-                language TEXT,
+                risk_level TEXT,
+                detected_pillars TEXT,
+                event_type TEXT NOT NULL DEFAULT 'triage_analysis',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
         ''')
+
+        # --- Dynamic threat pipeline migrations ---
+        cursor.execute("""
+            SELECT column_name, data_type, is_nullable
+            FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'dynamic_modules'
+        """)
+        dynamic_columns = {row['column_name']: row for row in cursor.fetchall()}
+
+        dynamic_additions = {
+            'url_hash': 'TEXT',
+            'category': 'TEXT',
+            'source_name': 'TEXT',
+            'difficulty': "TEXT DEFAULT 'beginner'",
+        }
+        for column_name, column_type in dynamic_additions.items():
+            if column_name not in dynamic_columns:
+                cursor.execute(
+                    f'ALTER TABLE dynamic_modules ADD COLUMN {column_name} {column_type}'
+                )
+
+        # Older deployments used source_url_hash and JSONB points columns.
+        if 'source_url_hash' in dynamic_columns:
+            cursor.execute(
+                'UPDATE dynamic_modules SET url_hash = source_url_hash WHERE url_hash IS NULL'
+            )
+            cursor.execute(
+                'ALTER TABLE dynamic_modules ALTER COLUMN source_url_hash DROP NOT NULL'
+            )
+        for column_name in ('points_en', 'points_hi'):
+            if dynamic_columns.get(column_name, {}).get('data_type') == 'jsonb':
+                cursor.execute(
+                    f'ALTER TABLE dynamic_modules ALTER COLUMN {column_name} TYPE TEXT USING {column_name}::text'
+                )
+        cursor.execute(
+            'ALTER TABLE dynamic_modules ALTER COLUMN expires_at DROP NOT NULL'
+        )
+        cursor.execute(
+            'CREATE UNIQUE INDEX IF NOT EXISTS dynamic_modules_url_hash_key ON dynamic_modules (url_hash)'
+        )
+
+        # Existing installations have the richer telemetry schema; retain its
+        # legacy columns and add the anonymized fields used by the new pipeline.
+        cursor.execute("""
+            SELECT column_name
+            FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'triage_telemetry'
+        """)
+        telemetry_columns = {row['column_name'] for row in cursor.fetchall()}
+        if 'risk_level' not in telemetry_columns:
+            cursor.execute('ALTER TABLE triage_telemetry ADD COLUMN risk_level TEXT')
+        if 'detected_pillars' not in telemetry_columns:
+            cursor.execute('ALTER TABLE triage_telemetry ADD COLUMN detected_pillars TEXT')
+        if 'event_type' not in telemetry_columns:
+            cursor.execute(
+                "ALTER TABLE triage_telemetry ADD COLUMN event_type TEXT NOT NULL DEFAULT 'triage_analysis'"
+            )
         
         # --- SELF-HEALING MIGRATIONS ---
         cursor.execute("""

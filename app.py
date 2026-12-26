@@ -28,7 +28,7 @@ from translations import TRANSLATIONS
 from werkzeug.middleware.proxy_fix import ProxyFix
 import requests # Make sure this is imported at the top of app.py
 import hmac
-from threat_fetcher import fetch_and_generate_modules
+from dynamic_threats import fetch_and_store_live_threats
 
 app = Flask(__name__)
 
@@ -467,6 +467,11 @@ def learning_page():
     if not user_id:
         return redirect('/test')
 
+    try:
+        fetch_and_store_live_threats(max_items=1)
+    except Exception as exc:
+        print(f"Live threat refresh skipped: {exc}")
+
     conn = get_db()
     live_modules = []
     try:
@@ -478,12 +483,13 @@ def learning_page():
         if level != 'unassessed':
             lang = session.get('lang', 'en')
             cur.execute("""
-                SELECT id, title_en, title_hi, intro_en, intro_hi,
-                       points_en, points_hi, difficulty, published_at
+                SELECT id, category, title_en, title_hi, intro_en, intro_hi,
+                       points_en, points_hi, published_at
                 FROM dynamic_modules
-                WHERE is_active = TRUE AND expires_at > CURRENT_TIMESTAMP
+                WHERE is_active = TRUE
+                  AND (expires_at IS NULL OR expires_at > NOW())
                 ORDER BY published_at DESC
-                LIMIT 10
+                LIMIT 3
             """)
             for row in cur.fetchall():
                 points = row[f'points_{lang}'] or row['points_en']
@@ -497,7 +503,8 @@ def learning_page():
                     'title': row[f'title_{lang}'] or row['title_en'],
                     'intro': row[f'intro_{lang}'] or row['intro_en'],
                     'points': points,
-                    'difficulty': row['difficulty']
+                    'category': row['category'] or 'phishing',
+                    'published_at': row['published_at']
                 })
     except Exception as exc:
         print(f"Learning page live-module load failed: {exc}")
@@ -535,7 +542,8 @@ def learn_live_module(module_id):
         cur.execute("""
             SELECT title_en, title_hi, intro_en, intro_hi, points_en, points_hi
             FROM dynamic_modules
-            WHERE id = %s AND is_active = TRUE AND expires_at > CURRENT_TIMESTAMP
+            WHERE id = %s AND is_active = TRUE
+              AND (expires_at IS NULL OR expires_at > NOW())
         """, (module_id,))
         row = cur.fetchone()
         if not row:
@@ -759,6 +767,33 @@ def analyze_text():
         return jsonify({'error': 'No text provided'}), 400
 
     result = analyze_scam_message(text)
+    telemetry_conn = None
+    try:
+        telemetry_conn = get_db()
+        telemetry_cur = telemetry_conn.cursor()
+        telemetry_cur.execute(
+            'INSERT INTO triage_telemetry (risk_level, detected_pillars, event_type) '
+            'VALUES (%s, %s, %s)',
+            (
+                result.get('risk_level', 'Unknown'),
+                json.dumps(result.get('detected_pillars', [])),
+                'triage_analysis',
+            )
+        )
+        telemetry_conn.commit()
+    except Exception as exc:
+        if telemetry_conn is not None:
+            try:
+                telemetry_conn.rollback()
+            except Exception:
+                pass
+        print(f"Triage telemetry insert skipped: {exc}")
+    finally:
+        if telemetry_conn is not None:
+            try:
+                telemetry_conn.close()
+            except Exception as exc:
+                print(f"Triage telemetry connection close failed: {exc}")
     return jsonify(result)
 
 @app.route('/report')
@@ -897,21 +932,17 @@ def reset_password():
 
 @app.route('/api/cron/refresh-threats', methods=['POST'])
 def refresh_threats():
-    expected = os.getenv('CRON_SECRET')
+    expected = os.getenv('CRON_SECRET', 'dev-secret')
     supplied = request.headers.get('X-Cron-Secret')
-    auth_header = request.headers.get('Authorization', '')
-    if not supplied and auth_header.startswith('Bearer '):
-        supplied = auth_header[7:].strip()
-
     if not expected or not supplied or not hmac.compare_digest(str(supplied), str(expected)):
         return jsonify({'error': 'Unauthorized'}), 401
 
     try:
-        result = fetch_and_generate_modules()
-        return jsonify(result)
+        inserted = fetch_and_store_live_threats(max_items=2)
+        return jsonify({'status': 'ok', 'inserted': inserted})
     except Exception as exc:
         print(f"Cron refresh failed: {exc}")
-        return jsonify({'status': 'ok', 'inserted': 0, 'error': 'Refresh unavailable'}), 200
+        return jsonify({'status': 'ok', 'inserted': 0}), 200
 
 
 @app.route('/api/live-modules')
@@ -922,10 +953,10 @@ def live_modules_api():
         cur = conn.cursor()
         cur.execute("""
             SELECT id, title_en, title_hi, intro_en, intro_hi,
-                   points_en, points_hi, difficulty, published_at, expires_at
+                     points_en, points_hi, category, difficulty, published_at, expires_at
             FROM dynamic_modules
             WHERE is_active = TRUE
-              AND expires_at > CURRENT_TIMESTAMP
+              AND (expires_at IS NULL OR expires_at > NOW())
             ORDER BY published_at DESC
             LIMIT 10
         """)
@@ -943,7 +974,8 @@ def live_modules_api():
                 'title': row[f'title_{lang}'] or row['title_en'],
                 'intro': row[f'intro_{lang}'] or row['intro_en'],
                 'points': points,
-                'difficulty': row['difficulty'],
+                'category': row['category'] or 'phishing',
+                'difficulty': row['difficulty'] or 'beginner',
                 'published_at': row['published_at'].isoformat() if row['published_at'] else None,
                 'expires_at': row['expires_at'].isoformat() if row['expires_at'] else None,
             })
