@@ -67,11 +67,23 @@ def ask_expert():
     if not user_text:
         return jsonify({"error": "Empty question"}), 400
 
+    history = data.get("history", [])
+    conversation = []
+    if isinstance(history, list):
+        for message in history[-12:]:
+            if not isinstance(message, dict):
+                continue
+            role = message.get("role")
+            content = message.get("content")
+            if role in {"user", "assistant"} and isinstance(content, str) and content.strip():
+                conversation.append({"role": role, "content": content[:2000]})
+
     chat = groq_client.chat.completions.create(
        model=os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
 
         messages=[
             {"role": "system", "content": EXPERT_PROMPT},
+            *conversation,
             {"role": "user", "content": user_text},
         ],
         max_tokens=180,
