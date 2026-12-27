@@ -36,6 +36,8 @@ import edge_tts
 from flask import jsonify, request  # merge with your existing flask imports
 from groq import Groq
 
+app = Flask(__name__)
+
 groq_client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
 EXPERT_PROMPT = """
@@ -77,7 +79,7 @@ def ask_expert():
     audio_b64 = asyncio.run(generate_expert_voice(reply, lang))
     return jsonify({"reply": reply, "audio": audio_b64})
 
-app = Flask(__name__)
+#app = Flask(__name__)
 
 limiter = Limiter(
     get_remote_address,
