@@ -68,7 +68,8 @@ def ask_expert():
         return jsonify({"error": "Empty question"}), 400
 
     chat = groq_client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+       model=os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
+
         messages=[
             {"role": "system", "content": EXPERT_PROMPT},
             {"role": "user", "content": user_text},
