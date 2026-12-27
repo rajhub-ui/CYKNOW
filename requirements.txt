@@ -9,3 +9,5 @@ psycopg2-binary
 gunicorn
 huggingface_hub
 Flask-Limiter
+groq
+edge-tts

@@ -29,6 +29,53 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 import requests # Make sure this is imported at the top of app.py
 import hmac
 from dynamic_threats import fetch_and_store_live_threats
+import asyncio
+import base64
+import os
+import edge_tts
+from flask import jsonify, request  # merge with your existing flask imports
+from groq import Groq
+
+groq_client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+
+EXPERT_PROMPT = """
+You are the CyberFit AI Cyber Expert helping Indian users stay safe from digital arrest scams, phishing, mule accounts, and malicious apps.
+Reply in the exact language the user asks (English, Hindi, or Hinglish).
+Keep replies short (2 to 3 clear sentences) so they sound natural when spoken aloud.
+Always remind users to report cyber fraud in India at helpline 1930 or cybercrime.gov.in when relevant.
+"""
+
+
+async def generate_expert_voice(text: str, lang: str) -> str:
+    voice = "hi-IN-MadhurNeural" if lang == "hi" else "en-IN-PrabhatNeural"
+    communicate = edge_tts.Communicate(text, voice)
+    audio_bytes = b""
+    async for chunk in communicate.stream():
+        if chunk["type"] == "audio":
+            audio_bytes += chunk["data"]
+    return base64.b64encode(audio_bytes).decode("utf-8")
+
+
+@app.route("/ask-expert", methods=["POST"])
+def ask_expert():
+    data = request.get_json() or {}
+    user_text = data.get("text", "").strip()
+    lang = data.get("lang", "en")
+
+    if not user_text:
+        return jsonify({"error": "Empty question"}), 400
+
+    chat = groq_client.chat.completions.create(
+        model="llama-3.3-70b-versatile",
+        messages=[
+            {"role": "system", "content": EXPERT_PROMPT},
+            {"role": "user", "content": user_text},
+        ],
+        max_tokens=180,
+    )
+    reply = chat.choices[0].message.content.strip()
+    audio_b64 = asyncio.run(generate_expert_voice(reply, lang))
+    return jsonify({"reply": reply, "audio": audio_b64})
 
 app = Flask(__name__)
 

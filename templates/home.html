@@ -30,6 +30,109 @@
         }
     </script>
 </head>
+<!-- Floating Cyber Expert Avatar Widget (Single-Image Demo Mode) -->
+<div id="cyber-avatar-widget" style="position:fixed; bottom:20px; right:20px; z-index:9999; font-family:sans-serif;">
+  <button id="toggle-expert" onclick="toggleExpertBox()" style="background:#0284c7; color:#fff; border:none; border-radius:50px; padding:12px 18px; font-weight:bold; cursor:pointer; box-shadow:0 4px 15px rgba(0,0,0,0.4);">
+    🛡️ Ask Cyber Expert
+  </button>
+
+  <div id="expert-panel" style="display:none; width:320px; background:#0f172a; color:#f8fafc; border:1px solid #38bdf8; border-radius:16px; padding:15px; margin-top:10px; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
+    <div id="expert-ring" style="position:relative; width:130px; height:130px; margin:0 auto 10px; border-radius:50%; overflow:hidden; border:3px solid #38bdf8; box-shadow:0 0 12px rgba(56,189,248,0.4); transition:transform 0.05s linear, box-shadow 0.05s linear;">
+      <img src="{{ url_for('static', filename='avatar/demo_expert.jpg') }}" alt="Cyber Expert" style="width:100%; height:100%; object-fit:cover;" />
+    </div>
+
+    <div id="expert-reply" style="background:#1e293b; padding:10px; border-radius:8px; font-size:13px; min-height:48px; margin-bottom:10px; line-height:1.4;">
+      Ask me about Digital Arrest, Phishing, or Scams in English or Hindi!
+    </div>
+
+    <div style="display:flex; gap:6px; margin-bottom:8px;">
+      <select id="expert-lang" style="padding:8px; border-radius:6px; border:none; font-size:13px;">
+        <option value="en">EN</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+      <input id="expert-input" type="text" placeholder="Type your question..." style="flex:1; padding:8px; border-radius:6px; border:none; font-size:13px;" />
+    </div>
+
+    <div style="display:flex; gap:6px;">
+      <button onclick="sendExpertQuestion()" style="flex:1; background:#0284c7; color:white; border:none; padding:8px; border-radius:6px; font-weight:bold; cursor:pointer;">Send</button>
+      <button onclick="startExpertVoice()" style="background:#0ea5e9; color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer;">🎤 Speak</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleExpertBox() {
+    const panel = document.getElementById("expert-panel");
+    panel.style.display = panel.style.display === "none" ? "block" : "none";
+  }
+
+  async function sendExpertQuestion(voiceText = null) {
+    const input = document.getElementById("expert-input");
+    const text = voiceText || input.value.trim();
+    const lang = document.getElementById("expert-lang").value;
+    if (!text) return;
+
+    document.getElementById("expert-reply").innerText = "Analyzing...";
+    const res = await fetch("/ask-expert", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, lang })
+    });
+    const data = await res.json();
+    document.getElementById("expert-reply").innerText = data.reply || "Could not respond.";
+    if (data.audio) playExpertAudio(data.audio);
+  }
+
+  function playExpertAudio(b64) {
+    const audio = new Audio("data:audio/mp3;base64," + b64);
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ctx.createMediaElementSource(audio);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    src.connect(analyser);
+    analyser.connect(ctx.destination);
+
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    const ring = document.getElementById("expert-ring");
+    let active = true;
+
+    function loop() {
+      if (!active) return;
+      analyser.getByteFrequencyData(data);
+      let sum = 0;
+      for (let i = 0; i < 40; i++) sum += data[i];
+      const level = Math.max(0, sum / 40 - 20);
+      const scale = 1 + Math.min(0.08, level * 0.0012);
+      const glow = 12 + Math.min(28, level * 0.45);
+
+      ring.style.transform = `scale(${scale})`;
+      ring.style.boxShadow = `0 0 ${glow}px rgba(56, 189, 248, 0.85)`;
+      requestAnimationFrame(loop);
+    }
+
+    audio.onplay = loop;
+    audio.onended = () => {
+      active = false;
+      ring.style.transform = "scale(1)";
+      ring.style.boxShadow = "0 0 12px rgba(56, 189, 248, 0.4)";
+    };
+    audio.play();
+  }
+
+  function startExpertVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return alert("Please use Chrome or Edge for voice input.");
+    const rec = new SR();
+    rec.lang = document.getElementById("expert-lang").value === "hi" ? "hi-IN" : "en-IN";
+    rec.onresult = (e) => {
+      const spoken = e.results[0][0].transcript;
+      document.getElementById("expert-input").value = spoken;
+      sendExpertQuestion(spoken);
+    };
+    rec.start();
+  }
+</script>
+
 <body class="bg-darkbg text-white font-sans antialiased overflow-x-hidden relative min-h-screen flex flex-col">
 
     <!-- LANGUAGE POPUP MODAL -->
