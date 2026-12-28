@@ -75,7 +75,35 @@
     {% include 'partials/cyber_expert_widget.html' %}
 
     <script>
-        const token = localStorage.getItem('cyberfit_token');
+        async function fetchWithTokenRefresh(url, options) {
+            const makeRequest = (token) => {
+                const headers = new Headers(options.headers || {});
+                if (token) headers.set('Authorization', 'Bearer ' + token);
+                return fetch(url, { ...options, headers });
+            };
+
+            let response = await makeRequest(localStorage.getItem('cyberfit_token'));
+            if (response.status !== 401) return response;
+
+            try {
+                const refreshResponse = await fetch('/api/auth/refresh', {
+                    method: 'POST',
+                    credentials: 'same-origin'
+                });
+                const refreshData = await refreshResponse.json();
+                if (!refreshResponse.ok || !refreshData.token) {
+                    window.location.href = '/test';
+                    return null;
+                }
+                localStorage.setItem('cyberfit_token', refreshData.token);
+                response = await makeRequest(refreshData.token);
+                if (response.status === 401) window.location.href = '/test';
+                return response;
+            } catch (error) {
+                window.location.href = '/test';
+                return null;
+            }
+        }
 
         async function analyze() {
             const text = document.getElementById('scam-text').value;
@@ -87,14 +115,15 @@
             btn.disabled = true;
 
             try {
-                const res = await fetch('/api/triage/analyze', {
+                const res = await fetchWithTokenRefresh('/api/triage/analyze', {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + token
+                        'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({ text: text })
                 });
+
+                if (!res) return;
                 
                 const data = await res.json();
                 

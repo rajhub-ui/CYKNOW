@@ -79,6 +79,36 @@
     let obineRecognition = null;
     let obineListening = false;
 
+    async function fetchWithTokenRefresh(url, options) {
+        const makeRequest = (token) => {
+            const headers = new Headers(options.headers || {});
+            if (token) headers.set('Authorization', 'Bearer ' + token);
+            return fetch(url, { ...options, headers });
+        };
+
+        let response = await makeRequest(localStorage.getItem('cyberfit_token'));
+        if (response.status !== 401) return response;
+
+        try {
+            const refreshResponse = await fetch('/api/auth/refresh', {
+                method: 'POST',
+                credentials: 'same-origin'
+            });
+            const refreshData = await refreshResponse.json();
+            if (!refreshResponse.ok || !refreshData.token) {
+                window.location.href = '/test';
+                return null;
+            }
+            localStorage.setItem('cyberfit_token', refreshData.token);
+            response = await makeRequest(refreshData.token);
+            if (response.status === 401) window.location.href = '/test';
+            return response;
+        } catch (error) {
+            window.location.href = '/test';
+            return null;
+        }
+    }
+
     function openObine() {
         obineOverlay.classList.remove('hidden');
         requestAnimationFrame(() => {
@@ -191,16 +221,18 @@
         addObineBubble('user', text);
         setObineState('thinking');
 
-        const token = localStorage.getItem('cyberfit_token');
         try {
-            const res = await fetch('/api/obine/chat', {
+            const res = await fetchWithTokenRefresh('/api/obine/chat', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({ text: text, lang: "{{ current_lang }}" })
             });
+            if (!res) {
+                setObineState('idle');
+                return;
+            }
             const data = await res.json();
 
             if (res.status === 429) {

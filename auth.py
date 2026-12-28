@@ -6,7 +6,7 @@ from flask import request, jsonify, g
 
 # In production, load from environment variable. For a college project, this is fine.
 SECRET_KEY = 'cyberfit-dev-secret-change-me-later'
-TOKEN_EXPIRY_HOURS = 24
+TOKEN_EXPIRY_HOURS = 168
 
 
 def hash_password(password: str) -> str:

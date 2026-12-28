@@ -8,9 +8,11 @@ load_dotenv()
 
 from datetime import datetime, timezone, timedelta
 from flask import Flask, jsonify, request, render_template, g, session, redirect, url_for
+from functools import wraps
 from flask_cors import CORS
 from database import init_db, get_db
-from auth import hash_password, verify_password, create_token, token_required
+from auth import hash_password, verify_password, create_token, token_required, SECRET_KEY
+import jwt
 import json
 import random
 import smtplib
@@ -208,6 +210,61 @@ def db_check():
 
 
 # ============ AUTH ROUTES ============
+def token_or_session_required(f):
+    """Authenticate with a valid JWT, or fall back to the active Flask session."""
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        auth_header = request.headers.get('Authorization', '')
+        if auth_header.startswith('Bearer '):
+            token = auth_header.split(' ', 1)[1].strip()
+            try:
+                payload = jwt.decode(token, SECRET_KEY, algorithms=['HS256'])
+                g.user_id = payload['user_id']
+                g.user_email = payload['email']
+                return f(*args, **kwargs)
+            except jwt.InvalidTokenError:
+                # Expired or otherwise invalid JWT: a valid Flask session may still authenticate.
+                pass
+            except (KeyError, TypeError):
+                pass
+
+        user_id = session.get('user_id')
+        if not user_id:
+            return jsonify({'error': 'Authentication required'}), 401
+
+        conn = get_db()
+        try:
+            cur = conn.cursor()
+            cur.execute('SELECT email FROM users WHERE id = %s', (user_id,))
+            user = cur.fetchone()
+            if not user:
+                return jsonify({'error': 'User not found'}), 401
+            g.user_id = user_id
+            g.user_email = user['email']
+        finally:
+            conn.close()
+        return f(*args, **kwargs)
+    return decorated
+
+
+@app.route('/api/auth/refresh', methods=['POST'])
+def refresh_auth_token():
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'error': 'Authentication required'}), 401
+
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute('SELECT email FROM users WHERE id = %s', (user_id,))
+        user = cur.fetchone()
+        if not user:
+            return jsonify({'error': 'User not found'}), 401
+        return jsonify({'token': create_token(user_id, user['email'])})
+    finally:
+        conn.close()
+
+
 def _otp_is_expired(otp_expiry):
     if not otp_expiry:
         return True
@@ -467,7 +524,7 @@ def dashboard_page():
     return render_template('dashboard.html')
 
 @app.route('/api/dashboard')
-@token_required
+@token_or_session_required
 def api_dashboard():
     conn = get_db()
     try:
@@ -819,7 +876,7 @@ I request the authorities to take immediate action to prevent financial loss and
 def triage_page():
     return render_template('triage.html')
 @app.route('/api/obine/chat', methods=['POST'])
-@token_required
+@token_or_session_required
 @limiter.limit("10 per minute")
 def obine_chat():
     data = request.get_json(silent=True) or {}
@@ -869,7 +926,7 @@ def obine_chat():
     })
 
 @app.route('/api/triage/analyze', methods=['POST'])
-@token_required
+@token_or_session_required
 @limiter.limit("5 per minute")
 def analyze_text():
     from triage import analyze_scam_message
