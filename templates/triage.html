@@ -21,6 +21,7 @@
         }
     </script>
 </head>
+
 <body class="bg-darkbg text-white font-sans antialiased min-h-screen flex flex-col">
 
     <!-- UNIVERSAL NAVBAR -->
@@ -70,6 +71,8 @@
             </div>
         </div>
     </main>
+
+    {% include 'partials/cyber_expert_widget.html' %}
 
     <script>
         const token = localStorage.getItem('cyberfit_token');
@@ -136,5 +139,6 @@
             }
         }
     </script>
+{% include 'cyber_expert_widget.html' %}
 </body>
 </html>

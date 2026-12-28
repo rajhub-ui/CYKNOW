@@ -19,6 +19,7 @@
         }
     </script>
 </head>
+
 <body class="bg-darkbg text-white font-sans antialiased min-h-screen flex flex-col">
 
     <!-- UNIVERSAL NAVBAR -->
@@ -114,18 +115,19 @@
 
     </main>
 
+    {% include 'partials/cyber_expert_widget.html' %}
+
     <!-- FLOATING TRIAGE BUTTON -->
     <a href="/triage" class="fixed bottom-8 right-8 bg-red-600 text-white w-16 h-16 rounded-full flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(220,38,38,0.5)] hover:scale-110 transition-transform z-50" title="{{ t.nav_triage }}">🚨</a>
 
     <script>
         const TOKEN_KEY = 'cyberfit_token';
-        const token = localStorage.getItem(TOKEN_KEY);
-        
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('token')) {
             localStorage.setItem(TOKEN_KEY, urlParams.get('token'));
             window.history.replaceState({}, document.title, window.location.pathname);
         }
+        const token = localStorage.getItem(TOKEN_KEY);
 
         let chartInstance = null;
         Chart.defaults.color = '#9ca3af';
@@ -175,5 +177,6 @@
         }
         loadDashboard();
     </script>
+{% include 'cyber_expert_widget.html' %}
 </body>
 </html>

@@ -1,6 +1,8 @@
 import os
 from dotenv import load_dotenv
 
+from triage import analyze_scam_message
+
 # Load environment variables from .env file
 load_dotenv()
 
@@ -816,6 +818,55 @@ I request the authorities to take immediate action to prevent financial loss and
 @app.route('/triage')
 def triage_page():
     return render_template('triage.html')
+@app.route('/api/obine/chat', methods=['POST'])
+@token_required
+@limiter.limit("10 per minute")
+def obine_chat():
+    data = request.get_json(silent=True) or {}
+    text = (data.get('text') or '').strip()
+    lang = data.get('lang') or session.get('lang', 'en')
+
+    if not text:
+        return jsonify({'error': 'Message required'}), 400
+
+    lower = text.lower()
+
+    # Conversational intents
+    if "1930" in lower or "report" in lower or "helpline" in lower:
+        if lang == 'hi':
+            reply = ("1930 भारत की राष्ट्रीय साइबर अपराध हेल्पलाइन है। यदि आपके साथ ऑनलाइन धोखाधड़ी हुई है, "
+                     "तुरंत 1930 पर कॉल करें या cybercrime.gov.in पर शिकायत दर्ज करें। कॉल काटें और OTP/पैसे शेयर न करें।")
+        else:
+            reply = ("1930 is India's National Cyber Crime Helpline. If you lost money or were targeted by a cyber scam, "
+                     "call 1930 immediately and file a complaint at cybercrime.gov.in. Never share OTP or pay clearance fees.")
+        return jsonify({
+            'reply': reply,
+            'risk_level': 'Info',
+            'explanation': reply,
+            'detected_pillars': []
+        })
+
+    if any(g in lower for g in ["hi", "hello", "namaste", "who are you", "obine"]):
+        reply = ("नमस्ते! मैं ओबिन (Obine) हूँ, आपका AI साइबर सुरक्षा सहायक। कोई संदिग्ध कॉल या संदेश यहाँ भेजें।"
+                 if lang == 'hi' else
+                 "Hello! I am Obine, your AI cyber safety guardian. Paste a suspicious call or message here and I will analyze it.")
+        return jsonify({'reply': reply, 'risk_level': 'Info', 'explanation': reply, 'detected_pillars': []})
+
+    # Otherwise run the real Hybrid Heuristic + Hugging Face Triage engine
+    result = analyze_scam_message(text)
+    pillars = ', '.join(result.get('detected_pillars', [])) or 'None'
+    if lang == 'hi':
+        reply = (f"जोखिम स्तर: {result['risk_level']}। {result['explanation']} "
+                 f"पहचाने गए तरीके: {pillars}। यदि यह वीडियो कॉल या भुगतान की मांग है, तो तुरंत फोन काटें और 1930 पर कॉल करें।")
+    else:
+        reply = (f"Risk Level: {result['risk_level']}. {result['explanation']} Detected tactics: {pillars}. "
+                 f"If this is a live call demanding money or secrecy, hang up now and call 1930.")
+    return jsonify({
+        'reply': reply,
+        'risk_level': result['risk_level'],
+        'explanation': result['explanation'],
+        'detected_pillars': result.get('detected_pillars', [])
+    })
 
 @app.route('/api/triage/analyze', methods=['POST'])
 @token_required

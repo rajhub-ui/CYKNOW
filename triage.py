@@ -33,7 +33,10 @@ def analyze_scam_message(text):
          
         # The API call
          from huggingface_hub import InferenceClient
-         client = InferenceClient(model="facebook/bart-large-mnli", token=os.getenv("HF_TOKEN"))
+         client = InferenceClient(
+             model=os.getenv("HF_MODEL", "facebook/bart-large-mnli"),
+             token=os.getenv("HF_TOKEN"),
+         )
         
          candidate_labels = ["a scam or phishing attempt", "a legitimate message"]
          ai_result = client.zero_shot_classification(
