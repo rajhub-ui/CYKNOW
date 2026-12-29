@@ -1,0 +1,285 @@
+<!-- OBINE — BIG-TECH STYLE IMMERSIVE AI CYBER GUARDIAN -->
+<div id="obine-launcher" class="fixed bottom-6 left-6 z-[150]">
+    <button onclick="openObine()" class="group flex items-center gap-3 bg-panel/90 backdrop-blur-xl border border-cyan-400/30 hover:border-cyan-300 px-4 py-3 rounded-full shadow-[0_0_30px_rgba(0,229,255,0.25)] transition-all">
+        <span class="relative flex h-10 w-10 items-center justify-center">
+            <span class="absolute inline-flex h-full w-full rounded-full bg-cyan-400/30 animate-ping"></span>
+            <span class="relative inline-flex rounded-full h-7 w-7 bg-gradient-to-tr from-cyan-400 via-blue-500 to-fuchsia-500 shadow-[0_0_15px_rgba(0,229,255,0.8)]"></span>
+        </span>
+        <span class="text-left">
+            <span class="block text-sm font-extrabold tracking-wide text-white">Obine</span>
+            <span class="block text-[10px] uppercase tracking-widest text-cyan-300/80">AI Cyber Guardian</span>
+        </span>
+    </button>
+</div>
+
+<div id="obine-overlay" class="fixed inset-0 z-[200] bg-[#030508]/95 backdrop-blur-2xl hidden opacity-0 scale-95 transition-all duration-300 flex flex-col">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+        <div class="flex items-center gap-3">
+            <span class="h-2.5 w-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span class="text-sm font-extrabold tracking-[0.2em] uppercase text-white">OBINE</span>
+            <span class="text-xs text-gray-500 hidden sm:inline">• AI Cyber Guardian</span>
+            <span id="obine-status" class="text-xs font-semibold text-cyan-300 ml-2">Idle</span>
+        </div>
+        <button onclick="minimizeObine()" class="text-xs font-semibold uppercase tracking-widest bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-full border border-white/10 transition">
+            ⌄ Minimize
+        </button>
+    </div>
+
+    <!-- Center Immersive Area -->
+    <div class="flex-1 overflow-y-auto px-6 py-6 flex flex-col items-center justify-between">
+        
+        <!-- Plasma Orb Canvas (Siri / Gemini Live style) -->
+        <div class="relative flex flex-col items-center justify-center my-4">
+            <div class="relative w-64 h-64 md:w-80 md:h-80 flex items-center justify-center">
+                <canvas id="obine-canvas" width="340" height="340" class="w-full h-full"></canvas>
+                <div class="absolute inset-0 pointer-events-none rounded-full bg-cyan-500/10 blur-3xl"></div>
+            </div>
+            <p id="obine-subtitle" class="text-xs uppercase tracking-[0.25em] text-gray-400 mt-2">Ready to protect you</p>
+        </div>
+
+        <!-- Quick Prompt Chips -->
+        <div id="obine-chips" class="flex flex-wrap justify-center gap-2 max-w-3xl mb-4">
+            <button onclick="sendObineQuick('I am on a video call with a fake CBI officer saying I am under Digital Arrest. What should I do?')" class="px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:border-cyan-400/60 text-xs text-gray-300 hover:text-white transition">🎥 CBI Digital Arrest call</button>
+            <button onclick="sendObineQuick('Check this message: Your KYC is blocked, click this link urgently to update your bank account.')" class="px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:border-cyan-400/60 text-xs text-gray-300 hover:text-white transition">🎣 Suspicious SMS/Link</button>
+            <button onclick="sendObineQuick('Someone offered me Rs 2000 to receive money in my bank account and transfer it.')" class="px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:border-cyan-400/60 text-xs text-gray-300 hover:text-white transition">💰 Mule account offer</button>
+            <button onclick="sendObineQuick('What is helpline 1930 and how do I report cyber fraud?')" class="px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:border-cyan-400/60 text-xs text-gray-300 hover:text-white transition">📞 Report to 1930</button>
+        </div>
+
+        <!-- Transcript -->
+        <div id="obine-messages" class="w-full max-w-3xl space-y-3 pb-4">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-sm text-gray-300 leading-relaxed">
+                <strong class="text-cyan-400 block mb-1">Obine</strong>
+                Hello, I am Obine — your AI cyber safety guardian. Speak or paste a suspicious message/call, and I will detect manipulation tactics and guide you instantly.
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Voice/Text Pill -->
+    <div class="px-4 pb-6 pt-2">
+        <div class="max-w-3xl mx-auto flex items-center gap-2 bg-white/5 border border-white/15 rounded-full px-4 py-2 shadow-2xl backdrop-blur-xl">
+            <button id="obine-mic-btn" onclick="toggleObineMic()" title="Voice input" class="w-11 h-11 rounded-full bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 flex items-center justify-center text-lg transition">
+                🎤
+            </button>
+            <input id="obine-input" type="text" placeholder="Ask Obine or paste a suspicious message..." class="flex-1 bg-transparent text-sm text-white placeholder-gray-500 focus:outline-none px-2" onkeydown="if(event.key==='Enter') sendObineMessage()">
+            <button onclick="sendObineMessage()" class="bg-cyan-400 hover:bg-cyan-300 text-black font-bold text-sm px-5 py-2.5 rounded-full transition">
+                Send
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const obineOverlay = document.getElementById('obine-overlay');
+    const obineStatus = document.getElementById('obine-status');
+    const obineSubtitle = document.getElementById('obine-subtitle');
+    const obineMessages = document.getElementById('obine-messages');
+    const obineInput = document.getElementById('obine-input');
+    let obineState = 'idle'; // idle | listening | thinking | speaking
+    let obineRecognition = null;
+    let obineListening = false;
+
+    async function fetchWithTokenRefresh(url, options) {
+        const makeRequest = (token) => {
+            const headers = new Headers(options.headers || {});
+            if (token) headers.set('Authorization', 'Bearer ' + token);
+            return fetch(url, { ...options, headers });
+        };
+
+        let response = await makeRequest(localStorage.getItem('cyberfit_token'));
+        if (response.status !== 401) return response;
+
+        try {
+            const refreshResponse = await fetch('/api/auth/refresh', {
+                method: 'POST',
+                credentials: 'same-origin'
+            });
+            const refreshData = await refreshResponse.json();
+            if (!refreshResponse.ok || !refreshData.token) {
+                window.location.href = '/test';
+                return null;
+            }
+            localStorage.setItem('cyberfit_token', refreshData.token);
+            response = await makeRequest(refreshData.token);
+            if (response.status === 401) window.location.href = '/test';
+            return response;
+        } catch (error) {
+            window.location.href = '/test';
+            return null;
+        }
+    }
+
+    function openObine() {
+        obineOverlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+            obineOverlay.classList.remove('opacity-0', 'scale-95');
+            obineOverlay.classList.add('opacity-100', 'scale-100');
+        });
+        startObineCanvas();
+    }
+
+    function minimizeObine() {
+        obineOverlay.classList.remove('opacity-100', 'scale-100');
+        obineOverlay.classList.add('opacity-0', 'scale-95');
+        setTimeout(() => obineOverlay.classList.add('hidden'), 250);
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        setObineState('idle');
+    }
+
+    function setObineState(state) {
+        obineState = state;
+        const labels = {
+            idle: ['Idle', 'Ready to protect you'],
+            listening: ['Listening', 'Speak now...'],
+            thinking: ['Analyzing', 'Checking scam tactics...'],
+            speaking: ['Speaking', 'Obine is guiding you']
+        };
+        obineStatus.textContent = labels[state][0];
+        obineSubtitle.textContent = labels[state][1];
+    }
+
+    // --- Big-Tech Plasma Orb Canvas ---
+    let canvas, ctx, animId, t = 0;
+    function startObineCanvas() {
+        canvas = document.getElementById('obine-canvas');
+        if (!canvas) return;
+        ctx = canvas.getContext('2d');
+        if (!animId) animateObineOrb();
+    }
+
+    function animateObineOrb() {
+        animId = requestAnimationFrame(animateObineOrb);
+        if (!ctx || obineOverlay.classList.contains('hidden')) return;
+        const w = canvas.width, h = canvas.height;
+        const cx = w / 2, cy = h / 2;
+        ctx.clearRect(0, 0, w, h);
+        t += obineState === 'idle' ? 0.015 : 0.04;
+
+        // Multi-layer plasma blobs
+        const layers = [
+            { color: 'rgba(0, 229, 255, 0.45)', r: obineState === 'speaking' ? 105 : 90, dx: Math.sin(t) * 12, dy: Math.cos(t * 1.2) * 12 },
+            { color: 'rgba(99, 102, 241, 0.40)', r: 80, dx: Math.cos(t * 0.8) * 16, dy: Math.sin(t) * 16 },
+            { color: 'rgba(217, 70, 239, 0.32)', r: 65, dx: Math.sin(t * 1.4) * 10, dy: Math.cos(t * 1.1) * 10 }
+        ];
+
+        if (obineState === 'listening') layers[0].color = 'rgba(16, 185, 129, 0.55)';
+        if (obineState === 'thinking') layers[1].color = 'rgba(168, 85, 247, 0.55)';
+
+        layers.forEach((layer) => {
+            const g = ctx.createRadialGradient(cx + layer.dx, cy + layer.dy, 5, cx, cy, layer.r);
+            g.addColorStop(0, layer.color);
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(cx + layer.dx, cy + layer.dy, layer.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // Reactive outer ring
+        ctx.beginPath();
+        const ringR = 112 + (obineState !== 'idle' ? Math.sin(t * 5) * 6 : Math.sin(t) * 2);
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = obineState === 'listening' ? 'rgba(16,185,129,0.8)' : 'rgba(0,229,255,0.45)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+
+    function addObineBubble(sender, text, extraHtml = '') {
+        const div = document.createElement('div');
+        if (sender === 'user') {
+            div.className = "ml-auto max-w-[85%] bg-cyan-500/20 border border-cyan-400/30 rounded-2xl p-4 text-sm text-white";
+            div.textContent = text;
+        } else {
+            div.className = "bg-white/5 border border-white/10 rounded-2xl p-4 text-sm text-gray-200 leading-relaxed";
+            div.innerHTML = `<strong class="text-cyan-400 block mb-1">Obine</strong>${text}${extraHtml}`;
+        }
+        obineMessages.appendChild(div);
+        obineMessages.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+
+    function speakObine(text) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.95;
+        u.pitch = 1;
+        u.lang = "{{ 'hi-IN' if current_lang == 'hi' else 'en-IN' }}";
+        setObineState('speaking');
+        u.onend = () => setObineState('idle');
+        window.speechSynthesis.speak(u);
+    }
+
+    function sendObineQuick(text) {
+        obineInput.value = text;
+        sendObineMessage();
+    }
+
+    async function sendObineMessage() {
+        const text = obineInput.value.trim();
+        if (!text) return;
+        obineInput.value = '';
+        addObineBubble('user', text);
+        setObineState('thinking');
+
+        try {
+            const res = await fetchWithTokenRefresh('/api/obine/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ text: text, lang: "{{ current_lang }}" })
+            });
+            if (!res) {
+                setObineState('idle');
+                return;
+            }
+            const data = await res.json();
+
+            if (res.status === 429) {
+                addObineBubble('bot', "You are analyzing messages very fast. Please wait 60 seconds and try again.");
+                setObineState('idle');
+                return;
+            }
+
+            if (!res.ok) {
+                addObineBubble('bot', data.error || "Unable to analyze right now. If this is an emergency, hang up and call 1930.");
+                setObineState('idle');
+                return;
+            }
+
+            const pillars = (data.detected_pillars && data.detected_pillars.length) ? data.detected_pillars.join(', ') : 'None';
+            let reply = data.reply || `Risk Level: ${data.risk_level}. ${data.explanation} Detected tactics: ${pillars}.`;
+            const callBtn = `<div class="mt-3 flex gap-2"><a href="tel:1930" class="bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-4 py-2 rounded-lg">📞 Call 1930</a><a href="/triage" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2 rounded-lg">Full Triage →</a></div>`;
+            addObineBubble('bot', reply, callBtn);
+            speakObine(reply);
+        } catch (err) {
+            addObineBubble('bot', "Network error. If you are in danger, hang up and call 1930.");
+            setObineState('idle');
+        }
+    }
+
+    function toggleObineMic() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+            alert("Voice input is not supported in this browser. Please type instead.");
+            return;
+        }
+        if (obineListening) {
+            obineRecognition.stop();
+            obineListening = false;
+            setObineState('idle');
+            return;
+        }
+        obineRecognition = new SR();
+        obineRecognition.lang = "{{ 'hi-IN' if current_lang == 'hi' else 'en-IN' }}";
+        obineRecognition.interimResults = false;
+        obineRecognition.onstart = () => { obineListening = true; setObineState('listening'); };
+        obineRecognition.onresult = (e) => {
+            obineInput.value = e.results[0][0].transcript;
+            sendObineMessage();
+        };
+        obineRecognition.onerror = () => { obineListening = false; setObineState('idle'); };
+        obineRecognition.onend = () => { obineListening = false; if (obineState === 'listening') setObineState('idle'); };
+        obineRecognition.start();
+    }
+</script>
