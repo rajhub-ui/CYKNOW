@@ -1,0 +1,77 @@
+<!-- THEME ENGINE: DARK (default) / LIGHT (report & print friendly) -->
+<script>
+    if (localStorage.getItem('cyberfit_theme') === 'light') {
+        document.documentElement.classList.add('light-mode');
+    }
+    function toggleCyberTheme() {
+        const root = document.documentElement;
+        const isLight = root.classList.toggle('light-mode');
+        localStorage.setItem('cyberfit_theme', isLight ? 'light' : 'dark');
+    }
+</script>
+
+<style>
+    /* LIGHT MODE OVERRIDES */
+    html.light-mode,
+    html.light-mode body,
+    html.light-mode [class*="bg-darkbg"] {
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+    }
+
+    html.light-mode [class*="bg-panel"] {
+        background-color: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+    }
+
+    html.light-mode [class*="border-borderlight"],
+    html.light-mode [class*="border-white/"] {
+        border-color: #cbd5e1 !important;
+    }
+
+    html.light-mode [class*="bg-white/5"],
+    html.light-mode [class*="bg-white/10"] {
+        background-color: #f1f5f9 !important;
+    }
+
+    html.light-mode [class*="text-white"],
+    html.light-mode [class*="text-gray-200"],
+    html.light-mode [class*="text-gray-300"] {
+        color: #0f172a !important;
+    }
+
+    html.light-mode [class*="text-gray-400"],
+    html.light-mode [class*="text-gray-500"] {
+        color: #475569 !important;
+    }
+
+    html.light-mode [class*="text-cyan-3"],
+    html.light-mode [class*="text-cyan-4"] {
+        color: #0369a1 !important;
+    }
+
+    html.light-mode input,
+    html.light-mode textarea,
+    html.light-mode select {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    html.light-mode .email-card,
+    html.light-mode .result-card,
+    html.light-mode .final-score {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    /* Print mode: force light for PDF/Word export if printed directly */
+    @media print {
+        body, [class*="bg-darkbg"], [class*="bg-panel"] {
+            background: #ffffff !important;
+            color: #000000 !important;
+        }
+    }
+</style>

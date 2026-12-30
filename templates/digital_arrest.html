@@ -49,6 +49,7 @@
         .stop-card h3 { margin-top: 0; font-size: 1.5rem; letter-spacing: 2px; }
         .stop-card ol { text-align: left; font-size: 1.1rem; line-height: 1.8; margin: 1rem 0; padding-left: 1.5rem; font-weight: bold; }
     </style>
+    {% include 'partials/theme_toggle.html' %}
 </head>
 <body>
 
@@ -75,6 +76,11 @@
     <div class="phone" id="app">
         <div style="padding: 3rem; text-align: center; color: #888;">Connecting to secure line...</div>
     </div>
+    <button onclick="toggleCyberTheme()" type="button"
+    class="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full bg-white/10 border border-borderlight hover:bg-white/20 transition"
+    title="Toggle Light/Dark Theme">
+    🌓 Theme
+</button>
 
     <script>
         const TOKEN_KEY = 'cyberfit_token';

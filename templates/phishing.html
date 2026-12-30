@@ -43,8 +43,14 @@
         .retry-btn { display: inline-block; padding: 0.75rem 2rem; background: white; color: black; text-decoration: none; border-radius: 8px; font-weight: 600; margin-top: 1rem; transition: background 0.2s; }
         .retry-btn:hover { background: #e5e7eb; }
     </style>
+    {% include 'partials/theme_toggle.html' %}
 </head>
 <body class="bg-darkbg text-white font-sans antialiased min-h-screen flex flex-col">
+    <button onclick="toggleCyberTheme()" type="button"
+    class="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full bg-white/10 border border-borderlight hover:bg-white/20 transition"
+    title="Toggle Light/Dark Theme">
+    🌓 Theme
+</button>
 
     <!-- UNIVERSAL ESCAPE NAVBAR -->
     <nav class="fixed w-full top-0 z-[100] bg-darkbg/90 backdrop-blur-md border-b border-borderlight">

@@ -20,6 +20,7 @@
             } 
         }
     </script>
+    {% include 'partials/theme_toggle.html' %}
 </head>
 <body class="bg-darkbg text-white font-sans antialiased min-h-screen flex flex-col">
 
@@ -78,6 +79,15 @@
                 </a>
             </div>
             {% endfor %}
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <div class="mt-8 text-center">
+            <button onclick="toggleCyberTheme()" type="button"
+            class="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full bg-white/10 border border-borderlight hover:bg-white/20 transition"
+            title="Toggle Light/Dark Theme">
+            🌓 Theme
+            </button>
         </div>
 
     </main>

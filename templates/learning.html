@@ -10,6 +10,7 @@
     <script>
         tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { darkbg: '#050505', panel: '#0a0a0a', borderlight: 'rgba(255,255,255,0.1)' } } } }
     </script>
+    {% include 'partials/theme_toggle.html' %}
 </head>
 <body class="bg-darkbg text-white font-sans antialiased min-h-screen flex flex-col">
 
@@ -103,5 +104,10 @@
             </a>
         </div>
     </main>
+    <button onclick="toggleCyberTheme()" type="button"
+    class="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full bg-white/10 border border-borderlight hover:bg-white/20 transition"
+    title="Toggle Light/Dark Theme">
+    🌓 Theme
+</button>
 </body>
 </html>

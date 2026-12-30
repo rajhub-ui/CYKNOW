@@ -19,8 +19,14 @@
             }
         };
     </script>
+    {% include 'partials/theme_toggle.html' %}
 </head>
 <body class="min-h-screen bg-darkbg text-white flex items-center justify-center px-4 py-10">
+    <button onclick="toggleCyberTheme()" type="button"
+    class="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full bg-white/10 border border-borderlight hover:bg-white/20 transition"
+    title="Toggle Light/Dark Theme">
+    🌓 Theme
+</button>
     <main class="w-full max-w-md rounded-2xl border border-borderlight bg-panel p-8 shadow-2xl">
         <a href="/" class="mb-6 flex justify-center" aria-label="CyberFit home">
             <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CyberFit logo" class="h-16 w-16 rounded-full object-cover">

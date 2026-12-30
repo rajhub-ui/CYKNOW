@@ -60,8 +60,14 @@
             .left-panel { width: 100%; }
         }
     </style>
+    {% include 'partials/theme_toggle.html' %}
 </head>
 <body>
+    <button onclick="toggleCyberTheme()" type="button"
+    class="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full bg-white/10 border border-borderlight hover:bg-white/20 transition"
+    title="Toggle Light/Dark Theme">
+    🌓 Theme
+</button>
     <div class="split-container">
         <!-- Left Panel: Form -->
         <div class="left-panel">

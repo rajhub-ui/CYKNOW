@@ -30,6 +30,7 @@
         }
     </script>
 </head>
+{% include 'partials/theme_toggle.html' %}
 <body class="bg-darkbg text-white font-sans antialiased overflow-x-hidden relative min-h-screen flex flex-col">
 
     <!-- LANGUAGE POPUP MODAL -->
@@ -74,6 +75,11 @@
                     <span class="text-gray-700">/</span>
                     <a href="/set_language/hi" class="{% if current_lang == 'hi' %}text-white{% else %}text-gray-500 hover:text-gray-300{% endif %} transition">HI</a>
                 </div>
+                <button onclick="toggleCyberTheme()" type="button"
+    class="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full bg-white/10 border border-borderlight hover:bg-white/20 transition"
+    title="Toggle Light/Dark Theme">
+    🌓 Theme
+</button>
 
                 <!-- Login/Dashboard Button -->
                 <div class="hidden lg:flex border-l border-borderlight pl-6 h-full items-center">

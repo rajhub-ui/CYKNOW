@@ -18,9 +18,15 @@
             }
         }
     </script>
+    {% include 'partials/theme_toggle.html' %}
 </head>
 
 <body class="bg-darkbg text-white font-sans antialiased min-h-screen flex flex-col">
+    <button onclick="toggleCyberTheme()" type="button"
+    class="text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-full bg-white/10 border border-borderlight hover:bg-white/20 transition"
+    title="Toggle Light/Dark Theme">
+    🌓 Theme
+</button>
 
     <!-- UNIVERSAL NAVBAR -->
     <nav class="fixed w-full top-0 z-[100] bg-darkbg/90 backdrop-blur-md border-b border-borderlight">
@@ -56,8 +62,7 @@
             </div>
         </div>
 
-        <!-- PLAYGROUNDS GRID -->
-                 <!-- STEP 1: LEARNING CENTER -->
+        <!-- STEP 1: LEARNING CENTER -->
         <div class="mb-10">
             <h2 class="text-xl font-semibold mb-6">{{ t.nav_learn }}</h2>
             <a href="/learning" class="group flex flex-col md:flex-row items-center justify-between bg-gradient-to-r from-blue-900/40 to-darkbg border border-borderlight p-8 rounded-xl hover:border-blue-500/50 transition duration-300 shadow-lg">
