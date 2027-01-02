@@ -247,6 +247,26 @@ def token_or_session_required(f):
     return decorated
 
 
+def admin_required(f):
+    """Allow the configured admin email or a user with the admin database role."""
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if g.get('user_email') == 'admin@cyberfit.com':
+            return f(*args, **kwargs)
+
+        conn = get_db()
+        try:
+            cur = conn.cursor()
+            cur.execute('SELECT role FROM users WHERE id = %s', (g.user_id,))
+            user = cur.fetchone()
+            if not user or user.get('role') != 'admin':
+                return jsonify({'error': 'Admin access required'}), 403
+        finally:
+            conn.close()
+        return f(*args, **kwargs)
+    return decorated
+
+
 @app.route('/api/auth/refresh', methods=['POST'])
 def refresh_auth_token():
     user_id = session.get('user_id')
@@ -522,6 +542,97 @@ def home():
 @app.route('/dashboard')
 def dashboard_page():
     return render_template('dashboard.html')
+
+
+@app.route('/admin')
+def admin_page():
+    if 'user_id' not in session:
+        return redirect('/test')
+    return render_template('admin.html')
+
+
+@app.route('/api/admin/stats')
+@token_required
+@admin_required
+def admin_stats():
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute('SELECT COUNT(*) AS total FROM users')
+        total_users = cur.fetchone()['total']
+
+        cur.execute('SELECT COUNT(*) AS total FROM attempts')
+        total_attempts = cur.fetchone()['total']
+
+        cur.execute('SELECT COUNT(*) AS total FROM dynamic_modules WHERE is_active = TRUE')
+        live_modules = cur.fetchone()['total']
+
+        cur.execute('SELECT COUNT(*) AS total FROM triage_telemetry')
+        triage_count = cur.fetchone()['total']
+
+        cur.execute(
+            'SELECT module_type, AVG(score) AS avg_score, COUNT(*) AS attempt_count '
+            'FROM attempts GROUP BY module_type ORDER BY module_type'
+        )
+        module_stats = [
+            {
+                'module_type': row['module_type'],
+                'avg_score': float(row['avg_score']) if row['avg_score'] is not None else 0,
+                'attempt_count': row['attempt_count'],
+            }
+            for row in cur.fetchall()
+        ]
+
+        cur.execute(
+            'SELECT risk_level, COUNT(*) AS count FROM triage_telemetry '
+            'GROUP BY risk_level ORDER BY risk_level'
+        )
+        risk_dist = {row['risk_level'] or 'Unknown': row['count'] for row in cur.fetchall()}
+
+        cur.execute('SELECT detected_pillars FROM triage_telemetry')
+        pillar_counts = {}
+        for row in cur.fetchall():
+            pillars = row['detected_pillars']
+            if isinstance(pillars, str):
+                try:
+                    pillars = json.loads(pillars)
+                except (TypeError, ValueError):
+                    continue
+            if isinstance(pillars, str):
+                pillars = [pillars]
+            if not isinstance(pillars, (list, tuple, set)):
+                continue
+            for pillar in pillars:
+                if isinstance(pillar, str) and pillar.strip():
+                    name = pillar.strip()
+                    pillar_counts[name] = pillar_counts.get(name, 0) + 1
+
+        cur.execute(
+            'SELECT name, email, role, created_at FROM users '
+            'ORDER BY created_at DESC NULLS LAST, id DESC LIMIT 6'
+        )
+        recent_users = []
+        for row in cur.fetchall():
+            recent_users.append({
+                'name': row['name'],
+                'email': row['email'],
+                'role': row['role'],
+                'created_at': row['created_at'].isoformat() if row['created_at'] else None,
+            })
+
+        return jsonify({
+            'total_users': total_users,
+            'total_attempts': total_attempts,
+            'live_modules': live_modules,
+            'triage_count': triage_count,
+            'module_stats': module_stats,
+            'risk_dist': risk_dist,
+            'pillar_counts': pillar_counts,
+            'recent_users': recent_users,
+        })
+    finally:
+        conn.close()
+
 
 @app.route('/api/dashboard')
 @token_or_session_required

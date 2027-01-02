@@ -29,6 +29,7 @@ def init_db():
                 google_id TEXT UNIQUE,
                 language TEXT DEFAULT 'en',
                 difficulty_level TEXT DEFAULT 'unassessed',
+                role TEXT DEFAULT 'user',
                 is_verified INTEGER DEFAULT 0,
                 otp_code TEXT,
                 otp_expiry TIMESTAMP,
@@ -177,6 +178,9 @@ def init_db():
 
         if 'phone' not in columns:
             cursor.execute("ALTER TABLE users ADD COLUMN phone TEXT UNIQUE")
+
+        if 'role' not in columns:
+            cursor.execute("ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user'")
 
         conn.commit()
         print('✅ PostgreSQL Database initialized successfully')
